@@ -1,0 +1,67 @@
+{
+  "verifiedAt": "2026-11-17T21:33:58.817474+00:00",
+  "region": "us-east-1",
+  "stack": "labreserve-sprint1",
+  "stackStatus": "CREATE_COMPLETE",
+  "repository": "https://github.com/MYJ-igeo/LabReserve",
+  "localChecks": {
+    "homepage": 200,
+    "apiRoot": 200,
+    "unknownApi": 404,
+    "firstSeed": "6 added",
+    "secondSeed": "0 added, 6 skipped",
+    "freshRepositoryClone": "npm ci succeeded"
+  },
+  "networkChecks": {
+    "availabilityZones": [
+      "us-east-1a",
+      "us-east-1b"
+    ],
+    "publicIpv4Assignment": true,
+    "bothSubnetRouteAssociations": true,
+    "defaultIpv4RouteToIgw": true,
+    "appPort3000Source": "ALB security group only"
+  },
+  "instanceRoleChecks": [
+    {
+      "id": "i-05cb2aa3db42b7545",
+      "az": "us-east-1a",
+      "subnet": "subnet-07ab28b255b185884",
+      "validationPassed": true,
+      "checkedInstrument": "microscope-01",
+      "nodeVersion": "v22.23.5",
+      "verifiedAt": "2026-11-17T21:32:49.117Z",
+      "checks": [
+        "read seeded instrument with instance role",
+        "describe both tables",
+        "conditional put of temporary booking",
+        "update booking",
+        "query booking",
+        "delete booking"
+      ]
+    },
+    {
+      "id": "i-0b488a7abf2e5c6f5",
+      "az": "us-east-1b",
+      "subnet": "subnet-050a413d57e7a53ed",
+      "validationPassed": true,
+      "checkedInstrument": "microscope-01",
+      "nodeVersion": "v22.23.5",
+      "verifiedAt": "2026-11-17T21:30:35.878Z",
+      "checks": [
+        "read seeded instrument with instance role",
+        "describe both tables",
+        "conditional put of temporary booking",
+        "update booking",
+        "query booking",
+        "delete booking"
+      ]
+    }
+  ],
+  "unrelatedTableAccess": "GetItem and PutItem implicitDeny in IAM simulation",
+  "remainingWork": [
+    "Invite teammate to private GitHub repository when username is available",
+    "Team review and retrospective in class",
+    "Confirm Sprint 2 scope and owners"
+  ]
+}

@@ -63,6 +63,8 @@ The ALB security group accepts HTTP on port 80. EC2 accepts application traffic 
 
 The EC2 role can read instrument records and read or modify booking records in the two project tables. The seed command runs with the developer's AWS profile. The SDK uses its default credential chain, including the EC2 instance profile when deployed.
 
+Deployment identifiers are in [infra/deployed-resources.json](infra/deployed-resources.json). The [Sprint 1 verification record](infra/sprint1-verification.json) contains the local checks, network checks, and successful SDK tests from temporary EC2 instances in both Availability Zones.
+
 ```sh
 aws cloudformation deploy --region us-east-1 \
   --stack-name labreserve-sprint1 \
