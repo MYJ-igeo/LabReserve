@@ -60,8 +60,14 @@
   ],
   "unrelatedTableAccess": "GetItem and PutItem implicitDeny in IAM simulation",
   "remainingWork": [
-    "Invite teammate to private GitHub repository when username is available",
     "Team review and retrospective in class",
     "Confirm Sprint 2 scope and owners"
-  ]
+  ],
+  "collaboration": {
+    "username": "Yukneeliu",
+    "name": "Yuni Liu",
+    "permission": "write",
+    "invitationAccepted": true,
+    "checkedAt": "2026-11-17T23:19:27.143834+00:00"
+  }
 }
