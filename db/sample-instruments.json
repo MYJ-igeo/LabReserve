@@ -1,0 +1,8 @@
+[
+  { "instrumentId": "microscope-01", "name": "Optical Microscope 1", "room": "Lab 101", "status": "available" },
+  { "instrumentId": "microscope-02", "name": "Optical Microscope 2", "room": "Lab 101", "status": "available" },
+  { "instrumentId": "centrifuge-01", "name": "Benchtop Centrifuge", "room": "Lab 102", "status": "available" },
+  { "instrumentId": "pcr-01", "name": "PCR Thermal Cycler", "room": "Lab 103", "status": "available" },
+  { "instrumentId": "spectrophotometer-01", "name": "UV-Vis Spectrophotometer", "room": "Lab 102", "status": "available" },
+  { "instrumentId": "balance-01", "name": "Analytical Balance", "room": "Lab 104", "status": "unavailable" }
+]
