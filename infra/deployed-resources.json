@@ -1,0 +1,46 @@
+[
+    {
+        "OutputKey": "AppRole",
+        "OutputValue": "labreserve-sprint1-AppRole-mY8X3cECBbpX"
+    },
+    {
+        "OutputKey": "AppInstanceProfile",
+        "OutputValue": "labreserve-sprint1-AppInstanceProfile-TARvC3x1D5qx"
+    },
+    {
+        "OutputKey": "Instruments",
+        "OutputValue": "LabReserve-Instruments"
+    },
+    {
+        "OutputKey": "InternetGateway",
+        "OutputValue": "igw-01f04d993a04af669"
+    },
+    {
+        "OutputKey": "Vpc",
+        "OutputValue": "vpc-0e3558d12a58c3912"
+    },
+    {
+        "OutputKey": "PublicSubnetB",
+        "OutputValue": "subnet-050a413d57e7a53ed"
+    },
+    {
+        "OutputKey": "PublicRoutes",
+        "OutputValue": "rtb-08fe6d5d4418fa224"
+    },
+    {
+        "OutputKey": "Bookings",
+        "OutputValue": "LabReserve-Bookings"
+    },
+    {
+        "OutputKey": "AlbSecurityGroup",
+        "OutputValue": "sg-0540724d233edd1f7"
+    },
+    {
+        "OutputKey": "AppSecurityGroup",
+        "OutputValue": "sg-065a9cd6cb349cb8e"
+    },
+    {
+        "OutputKey": "PublicSubnetA",
+        "OutputValue": "subnet-07ab28b255b185884"
+    }
+]
