@@ -3,17 +3,49 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LabReserve</title>
-  <style>
-    body { margin: 64px auto; max-width: 680px; padding: 0 24px; font: 18px/1.6 system-ui, sans-serif; color: #173342; background: #f5f8fa; }
-    h1 { font-size: 42px; margin-bottom: 12px; }
-    a { color: #126a72; }
-  </style>
+  <meta name="color-scheme" content="light">
+  <title>Instrument catalog · LabReserve</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/instruments.js"></script>
 </head>
 <body>
-  <h1>LabReserve</h1>
-  <p>Laboratory instrument booking and usage records.</p>
-  <p>The project skeleton is running. Instrument browsing and booking are scheduled for the next sprint.</p>
-  <a href="/api">Check the API</a>
+  <header class="site-header">
+    <a class="brand" href="/">LabReserve<span>Laboratory instruments</span></a>
+    <span class="header-note">Shared equipment, scheduled use</span>
+  </header>
+  <main>
+    <section class="page-heading" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">Laboratory directory</p>
+        <h1 id="page-title">Instrument catalog</h1>
+        <p class="intro">Find an instrument and check its available times.</p>
+      </div>
+      <p id="catalog-count" class="catalog-count" aria-live="polite"></p>
+    </section>
+    <section id="catalog" class="catalog" aria-label="Instruments" aria-busy="true">
+      <div id="loading" class="state-message" role="status">Loading instruments…</div>
+      <div id="error" class="state-message" role="alert" hidden>
+        <p>We couldn’t load the instruments. Please try again.</p>
+        <button id="retry" type="button">Try again</button>
+      </div>
+      <p id="empty" class="state-message" hidden>No instruments have been added yet.</p>
+      <div id="catalog-table" class="table-scroll" hidden>
+        <table>
+          <caption class="visually-hidden">Shared laboratory instruments and operating status</caption>
+          <thead><tr><th scope="col">Instrument</th><th scope="col">Room</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Details</span></th></tr></thead>
+          <tbody id="instruments"></tbody>
+        </table>
+      </div>
+    </section>
+    <p class="page-note">Lab hours are 09:00–17:00 New York time. Check each instrument’s status before planning a visit.</p>
+  </main>
+  <template id="instrument-row">
+    <tr>
+      <td><a class="instrument-name"></a></td>
+      <td class="instrument-room"></td>
+      <td><span class="instrument-status"></span></td>
+      <td class="detail-cell"><a class="detail-link">View availability</a></td>
+    </tr>
+  </template>
 </body>
 </html>
