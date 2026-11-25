@@ -1,0 +1,43 @@
+{
+  "verifiedAt": "2026-11-25T01:42:16.331Z",
+  "database": {
+    "region": "us-east-1",
+    "instrumentsTable": "LabReserve-Instruments",
+    "bookingsTable": "LabReserve-Bookings"
+  },
+  "serverProcesses": 2,
+  "twoRequestRace": [
+    201,
+    409
+  ],
+  "twentyRequestRace": {
+    "created": 1,
+    "conflicts": 19
+  },
+  "checks": [
+    "Live instrument list, details and missing instrument responses",
+    "Eight hourly slots, unavailable status, past slots and invalid dates",
+    "Two independent server processes returned one 201 and one 409 for the same slot",
+    "Retry preserved the winner and a fresh availability read showed the booking",
+    "20 simultaneous requests across two processes produced one success and 19 conflicts",
+    "Booking rejected unavailable or missing instruments, past times and malformed fields"
+  ],
+  "regressionTests": {
+    "passed": 11,
+    "failed": 0
+  },
+  "browserChecks": [
+    "Catalog displays six real instruments with room and availability",
+    "Instrument names open details and date availability",
+    "Unavailable instrument shows a notice and eight unavailable slots",
+    "Future date change displays eight available slots",
+    "390px mobile layout has no horizontal document overflow",
+    "503 API failure shows an error and retry loads the catalog",
+    "HTML in an instrument name is displayed as literal text"
+  ],
+  "cleanup": {
+    "temporaryInstrumentsRemoved": true,
+    "temporaryBookingsRemoved": true,
+    "seededInstrumentCount": 6
+  }
+}

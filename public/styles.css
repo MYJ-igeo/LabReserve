@@ -1,0 +1,79 @@
+:root {
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #183b3e;
+  background: #f5f8f8;
+  font-synthesis: none;
+  line-height: 1.5;
+  --muted: #536a6b;
+  --teal: #176c65;
+  --border: #dbe6e5;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--teal); text-underline-offset: 4px; }
+a:hover { color: #104d48; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #238e83; outline-offset: 5px; }
+[hidden] { display: none !important; }
+.site-header { max-width: 1280px; margin: auto; padding: 28px 48px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); gap: 24px; }
+.brand { color: #123b38; font-size: 24px; font-weight: 750; letter-spacing: -0.7px; text-decoration: none; }
+.brand span { display: block; font-size: 14px; color: var(--muted); font-weight: 400; letter-spacing: 0; margin-top: 2px; }
+.header-note { font-size: 14px; color: var(--muted); }
+main { max-width: 1280px; margin: 0 auto; padding: 64px 48px 48px; }
+.page-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 28px; margin-bottom: 36px; }
+.eyebrow { color: var(--teal); font-size: 14px; font-weight: 650; margin: 0 0 12px; }
+h1 { font-size: clamp(32px, 4.5vw, 48px); letter-spacing: -1.7px; line-height: 1.15; margin: 0 0 16px; font-weight: 650; }
+.intro { font-size: 17px; color: var(--muted); margin: 0; }
+.catalog-count { white-space: nowrap; color: var(--muted); font-size: 14px; margin: 0 0 3px; }
+.catalog { background: #fff; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+thead { background: #eef4f3; }
+th { font-size: 14px; color: #4b6362; font-weight: 550; padding: 17px 24px; }
+td { padding: 26px 24px; border-top: 1px solid #e6eeec; font-size: 16px; }
+.instrument-name { font-weight: 600; color: #163d3b; text-decoration: none; }
+.instrument-name:hover { text-decoration: underline; }
+.instrument-room { color: var(--muted); white-space: nowrap; }
+.instrument-status { display: inline-block; color: #146651; background: #eaf5ef; padding: 5px 10px; border-radius: 4px; font-size: 14px; white-space: nowrap; }
+.instrument-status.unavailable { color: #885c16; background: #fbf1df; }
+.detail-cell { text-align: right; }
+.detail-link { font-size: 14px; white-space: nowrap; text-decoration: none; font-weight: 550; }
+.detail-link:hover { text-decoration: underline; }
+.page-note { margin-top: 22px; color: var(--muted); font-size: 14px; }
+.state-message { padding: 48px 24px; text-align: center; color: var(--muted); }
+.state-message p { margin-top: 0; }
+button { font: inherit; background: var(--teal); color: white; border: 0; border-radius: 5px; padding: 10px 20px; cursor: pointer; }
+.back-link { display: inline-block; margin-bottom: 30px; font-size: 14px; }
+.detail-heading { margin-bottom: 32px; }
+.detail-meta { display: flex; align-items: center; gap: 20px; color: var(--muted); }
+.availability { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 30px; }
+.availability-header { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 28px; }
+h2 { font-size: 23px; font-weight: 600; letter-spacing: -0.5px; margin: 0 0 6px; }
+.availability-header p { color: var(--muted); font-size: 14px; margin: 0; }
+.date-label { font-size: 14px; color: var(--muted); display: grid; gap: 6px; }
+input { font: inherit; color: #183b3e; background: white; border: 1px solid #adbfbc; border-radius: 5px; padding: 9px 12px; font-size: 16px; }
+.notice { margin: 0 0 24px; background: #fbf1df; color: #7d581b; padding: 14px 18px; border-radius: 5px; }
+.slots { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.slots li { border: 1px solid var(--border); border-radius: 6px; padding: 18px 16px; }
+.slot-time { display: block; font-weight: 600; white-space: nowrap; }
+.slot-status { display: block; font-size: 14px; color: var(--teal); margin-top: 6px; }
+.slots li[data-status="past"], .slots li[data-status="unavailable"] { background: #f6f7f7; }
+.slots li[data-status="booked"] { background: #fbf5eb; }
+.slots li[data-status="booked"] .slot-status { color: #855c22; }
+.slots li[data-status="past"] .slot-status, .slots li[data-status="unavailable"] .slot-status { color: var(--muted); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+@media (max-width: 760px) {
+  .site-header { padding: 22px 24px; }
+  .header-note { display: none; }
+  main { padding: 38px 20px; }
+  .page-heading { display: block; margin-bottom: 26px; }
+  .catalog-count { margin-top: 16px; }
+  th, td { padding: 18px 16px; }
+  .detail-cell, th:last-child { display: none; }
+  .instrument-name { text-decoration: underline; }
+  .availability { padding: 22px 18px; }
+  .availability-header { align-items: flex-start; flex-direction: column; }
+  .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .slot-time { font-size: 14px; }
+}

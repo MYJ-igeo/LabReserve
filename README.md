@@ -1,6 +1,6 @@
 # LabReserve
 
-LabReserve is a web application for booking shared laboratory instruments and recording actual usage. Sprint 1 establishes the Express project, DynamoDB model and sample data, and the AWS network and instance permissions.
+LabReserve is a web application for booking shared laboratory instruments and recording actual usage. Sprint 1 established the Express project, DynamoDB model and sample data, and the AWS network and instance permissions. Sprint 2 adds live instrument browsing, availability queries, and booking creation with database-enforced slot uniqueness.
 
 ## Run locally
 
@@ -12,7 +12,7 @@ cp .env.example .env
 npm start
 ```
 
-Open http://localhost:3000. Express serves HTML, JavaScript, and CSS from `public/`. API routes are mounted at `/api`. The current API root returns project status. Instrument and booking routes are planned for Sprint 2.
+Open http://localhost:3000 to see the instrument catalog. Names link to instrument details and date availability. Express serves HTML, JavaScript, and CSS from `public/`, with API routes under `/api`. A working AWS profile is required for the API's DynamoDB calls. The full booking submission form and usage history are planned for Sprint 3.
 
 ```sh
 npm run seed
@@ -21,15 +21,56 @@ npm run db:check
 
 The seed command adds six sample instruments. It skips existing instrument IDs so a retry preserves any later changes. The check command reads both table statuses and the sample instrument catalog.
 
+## Sprint 2 API
+
+| Method and path | Result |
+| --- | --- |
+| GET /api | Service name, version, and status |
+| GET /api/instruments | Array of instruments, sorted by name |
+| GET /api/instruments/:id | One instrument, or 404 |
+| GET /api/instruments/:id/slots?date=YYYY-MM-DD | Eight hourly slots, instrument availability, and time zone |
+| POST /api/bookings | Persist a booking, or report a validation error or conflict |
+
+Instrument objects use `instrumentId`, `name`, `room`, and `status`. Availability includes `hour`, `slot`, `startTime`, `endTime`, `status`, `booked`, `past`, and `bookable` for each slot. Status is `available`, `booked`, `past`, or `unavailable`. An unavailable instrument has no bookable slots. Times are interpreted in America/New_York regardless of the server's own time zone.
+
+Example booking request body:
+
+```json
+{
+  "instrumentId": "microscope-01",
+  "date": "2026-12-01",
+  "hour": 10,
+  "displayName": "Student",
+  "purpose": "Sample observation"
+}
+```
+
+Hours may be integers or one- or two-digit numeric strings. The API trims the display name and purpose, validates calendar dates and allowed hours, checks the instrument, and rejects slots that have already started. Success returns 201 with the saved booking. Errors return a JSON `error` message and `code`: 400 for invalid input or past slots, 404 for an unknown instrument, and 409 with `SLOT_TAKEN` or `INSTRUMENT_UNAVAILABLE` for the corresponding conflict.
+
+Both availability and instrument reads use strongly consistent DynamoDB reads. The API follows DynamoDB pagination. Booking creation uses one conditional Put operation on the instrument-and-slot key. A repeated request for an already booked slot returns 409 and preserves the existing record.
+
+## Verify Sprint 2
+
+```sh
+npm test
+npm run verify:sprint2
+```
+
+The test suite checks calendar validation, New York time boundaries and daylight saving seasons, pagination, API responses, and conditional booking behavior without AWS access. The live verifier requires AWS permissions to read the project tables and create and delete verification records. It creates uniquely named temporary instruments, launches two independent local server processes, checks two-request and twenty-request booking races against DynamoDB, then cleans up its fixtures. The resulting record is saved in `infra/sprint2-verification.json`.
+
+Browser checks covered the real six-instrument catalog, unavailable instruments, date availability, a 390px mobile layout, error recovery, and safe display of instrument names as text.
+
 ## Project structure
 
 ```text
 public/       Browser pages and assets
-routes/       Express API routes
-db/           DynamoDB client and sample instruments
+routes/       Instrument, availability, and booking API routes
+db/           DynamoDB client, queries, slot rules, and sample instruments
 scripts/      Seed and database verification commands
+test/         Sprint 2 API and time-rule regression tests
 infra/        AWS infrastructure definition and verification record
-server.js     Express entry point
+app.js        Express middleware and route configuration
+server.js     Express server entry point
 ```
 
 ## DynamoDB model
@@ -75,8 +116,8 @@ aws cloudformation describe-stacks --region us-east-1 \
   --stack-name labreserve-sprint1 --query 'Stacks[0].Outputs'
 ```
 
-Review the deploy command with the team before changing shared cloud resources. Collaborators use pull requests and review each other's changes. Keep local environment files and AWS credentials out of Git.
+Collaborators can use pull requests to review each other's changes. Keep local environment files and AWS credentials out of Git.
 
 ## Next sprint
 
-Implement instrument listing and details, the instrument list page, date availability, and conditional booking creation. ALB, launch template, Auto Scaling, and complete booking pages follow in later tickets.
+Complete the Detail & Booking page with the booking form, usage record endpoints, and the usage form and history list. Add the health check endpoint for later ALB integration. ALB, launch template, Auto Scaling, and failover testing remain in later infrastructure tickets.
