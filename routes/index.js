@@ -3,8 +3,10 @@ import { PutCommand } from '@aws-sdk/lib-dynamodb';
 import { bookingsTable, client } from '../db/client.js';
 import { getBookingsForDate, getInstrument, listInstruments } from '../db/instruments.js';
 import { bookingHours, isValidDate, slotHasStarted, slotKey, timeZone } from '../db/booking-time.js';
+import usage from './usage.js';
 
 const router = Router();
+router.use(usage);
 
 router.get('/', (req, res) => {
   res.json({ service: 'LabReserve', version: '0.1.0', status: 'Instrument and booking API ready' });

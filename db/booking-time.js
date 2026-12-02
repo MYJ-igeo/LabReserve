@@ -25,3 +25,14 @@ export function slotHasStarted(date, hour, now = new Date()) {
   const today = `${parts.year}-${parts.month}-${parts.day}`;
   return date < today || (date === today && hour <= Number(parts.hour));
 }
+
+export function slotHasEnded(date, hour, now = new Date()) {
+  return slotHasStarted(date, hour + 1, now);
+}
+
+export function parseSlot(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}#\d{2}$/.test(value)) return null;
+  const [date, hourText] = value.split('#');
+  const hour = Number(hourText);
+  return isValidDate(date) && bookingHours.includes(hour) ? { date, hour } : null;
+}

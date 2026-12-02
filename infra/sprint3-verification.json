@@ -1,0 +1,29 @@
+{
+  "verifiedAt": "2026-12-02T01:43:05.772Z",
+  "database": {
+    "region": "us-east-1",
+    "instrumentsTable": "LabReserve-Instruments",
+    "bookingsTable": "LabReserve-Bookings"
+  },
+  "healthMilliseconds": 16,
+  "checks": [
+    "GET /health returned plain OK without database work",
+    "Booking saved to DynamoDB; a duplicate was rejected with 409",
+    "Usage saved and edited on the existing booking; other booking attributes were preserved",
+    "History included saved usage only; past reservation picker excluded future bookings",
+    "Missing bookings, inverted times, invalid completion and future reservations were rejected"
+  ],
+  "cleanup": "Temporary verification instruments and bookings removed",
+  "regressionTests": {
+    "passed": 20,
+    "failed": 0
+  },
+  "browserChecks": [
+    "Real browser booking persisted and refreshed slots",
+    "Two browser pages competing for one slot showed SLOT_TAKEN and refreshed availability",
+    "Past and booked radio choices disabled; unavailable instrument hid booking form",
+    "Usage time order rejected; usage saved, edited and history refreshed newest first",
+    "Issue notes containing HTML displayed as literal text",
+    "390px mobile viewport had no horizontal overflow with usage form visible"
+  ]
+}
