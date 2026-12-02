@@ -4,6 +4,7 @@ import api from './routes/index.js';
 
 const app = express();
 
+app.get('/health', (req, res) => res.type('text/plain').set('Cache-Control', 'no-store').send('OK'));
 app.use(express.json());
 app.use('/api', api);
 app.use(express.static(fileURLToPath(new URL('./public/', import.meta.url))));

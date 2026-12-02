@@ -46,3 +46,28 @@ export async function getBookingsForDate(instrumentId, date) {
 
   return bookings;
 }
+
+export async function getBooking(instrumentId, slot) {
+  const result = await client.send(new GetCommand({
+    TableName: bookingsTable, Key: { instrumentId, slot }, ConsistentRead: true,
+  }));
+  return result.Item;
+}
+
+export async function getInstrumentBookings(instrumentId) {
+  const bookings = [];
+  let lastKey;
+  do {
+    const result = await client.send(new QueryCommand({
+      TableName: bookingsTable,
+      KeyConditionExpression: 'instrumentId = :instrumentId',
+      ExpressionAttributeValues: { ':instrumentId': instrumentId },
+      ScanIndexForward: false,
+      ConsistentRead: true,
+      ExclusiveStartKey: lastKey,
+    }));
+    bookings.push(...(result.Items || []));
+    lastKey = result.LastEvaluatedKey;
+  } while (lastKey);
+  return bookings;
+}

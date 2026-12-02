@@ -1,6 +1,6 @@
 # LabReserve
 
-LabReserve is a web application for booking shared laboratory instruments and recording actual usage. Sprint 1 established the Express project, DynamoDB model and sample data, and the AWS network and instance permissions. Sprint 2 adds live instrument browsing, availability queries, and booking creation with database-enforced slot uniqueness.
+LabReserve is a web application for booking shared laboratory instruments and recording actual usage. Sprint 1 established the Express project, DynamoDB model and sample data, and the AWS network and instance permissions. Sprint 2 added live instrument browsing, availability queries, and booking creation with database-enforced slot uniqueness. Sprint 3 completes browser booking, usage recording and history, and the load balancer health endpoint.
 
 ## Run locally
 
@@ -12,7 +12,7 @@ cp .env.example .env
 npm start
 ```
 
-Open http://localhost:3000 to see the instrument catalog. Names link to instrument details and date availability. Express serves HTML, JavaScript, and CSS from `public/`, with API routes under `/api`. A working AWS profile is required for the API's DynamoDB calls. The full booking submission form and usage history are planned for Sprint 3.
+Open http://localhost:3000 to see the instrument catalog. Names link to instrument details and date availability. Express serves HTML, JavaScript, and CSS from `public/`, with API routes under `/api`. A working AWS profile is required for the API's DynamoDB calls. The detail page lets users reserve a free slot and record actual usage for an ended reservation. Usage history refreshes after saving. All displayed and entered times use America/New_York.
 
 ```sh
 npm run seed
@@ -21,7 +21,7 @@ npm run db:check
 
 The seed command adds six sample instruments. It skips existing instrument IDs so a retry preserves any later changes. The check command reads both table statuses and the sample instrument catalog.
 
-## Sprint 2 API
+## API
 
 | Method and path | Result |
 | --- | --- |
@@ -30,6 +30,10 @@ The seed command adds six sample instruments. It skips existing instrument IDs s
 | GET /api/instruments/:id | One instrument, or 404 |
 | GET /api/instruments/:id/slots?date=YYYY-MM-DD | Eight hourly slots, instrument availability, and time zone |
 | POST /api/bookings | Persist a booking, or report a validation error or conflict |
+| GET /api/instruments/:id/bookings?date=YYYY-MM-DD | Ended reservations for the usage form, including those without a usage record |
+| PUT /api/bookings/:instrumentId/:slot/usage | Save or replace usage on an existing ended reservation |
+| GET /api/instruments/:id/history | Ended reservations with usage, newest reservation first |
+| GET /health | Plain text `OK`, HTTP 200, without querying DynamoDB |
 
 Instrument objects use `instrumentId`, `name`, `room`, and `status`. Availability includes `hour`, `slot`, `startTime`, `endTime`, `status`, `booked`, `past`, and `bookable` for each slot. Status is `available`, `booked`, `past`, or `unavailable`. An unavailable instrument has no bookable slots. Times are interpreted in America/New_York regardless of the server's own time zone.
 
@@ -60,6 +64,38 @@ The test suite checks calendar validation, New York time boundaries and daylight
 
 Browser checks covered the real six-instrument catalog, unavailable instruments, date availability, a 390px mobile layout, error recovery, and safe display of instrument names as text.
 
+## Usage records and browser flow
+
+Choose a free radio-button slot on the detail page, enter a name and purpose, and confirm. Booked and started slots are disabled. An unavailable instrument hides the reservation form. Success refreshes availability. A slot taken by another page returns a clear conflict message and refreshes the choices; submissions are disabled while a request is pending.
+
+To record use, select the date of an ended reservation under Record instrument use, choose the reservation, and enter actual start/end, completion status and optional issue notes. The form pre-fills the reserved times or the existing record. Saving also supports editing an existing record. History shows actual times, completion and visible issue notes; user text is rendered as text rather than HTML.
+
+The usage API body is:
+
+```json
+{
+  "actualStart": "2026-11-30T10:05:00-05:00",
+  "actualEnd": "2026-11-30T10:55:00-05:00",
+  "completed": false,
+  "issueNotes": "Lamp flickered. Check before next use."
+}
+```
+
+Encode the slot in the URL, for example `/api/bookings/microscope-01/2026-11-30%2310/usage`. Start/end must be valid ISO timestamps with an explicit zone, end cannot precede start, and neither can be in the future. `completed` is a boolean; optional notes are limited to 2,000 characters. Times are stored in UTC. Usage can be recorded only after the reserved hour ends. Invalid fields return 400, a missing booking returns 404, and a conditional update prevents creating a new booking if the reservation disappears during saving. The original reservation attributes are preserved.
+
+The day-reservations endpoint returns all ended bookings for that date, allowing users to choose a reservation without an existing usage record. History returns only ended bookings that have usage. Queries follow all DynamoDB pages. This classroom prototype uses display names, without accounts or per-user booking ownership.
+
+## Verify Sprint 3
+
+```sh
+npm test
+npm run verify:sprint3
+```
+
+The regression suite includes the Sprint 2 checks and usage validation, missing/deleted bookings, preserving reservation fields, history pagination and ordering, New York time conversion, and a health check with database access unavailable. The live verifier creates uniquely named temporary instruments and past reservations, exercises real DynamoDB saves, edits, history and invalid cases, and removes its fixtures. Its report is `infra/sprint3-verification.json`.
+
+For manual browser verification, run `npm run verify:sprint3 -- --browser` and open the printed URL. Past reservations are deliberately created as test fixtures because normal booking rejects past times. Press Enter in that terminal after browser checks to remove the fixtures and stop the temporary server. No AWS infrastructure is launched by the verifier.
+
 ## Project structure
 
 ```text
@@ -67,7 +103,7 @@ public/       Browser pages and assets
 routes/       Instrument, availability, and booking API routes
 db/           DynamoDB client, queries, slot rules, and sample instruments
 scripts/      Seed and database verification commands
-test/         Sprint 2 API and time-rule regression tests
+test/         API, usage and time-rule regression tests
 infra/        AWS infrastructure definition and verification record
 app.js        Express middleware and route configuration
 server.js     Express server entry point
@@ -120,4 +156,4 @@ Collaborators can use pull requests to review each other's changes. Keep local e
 
 ## Next sprint
 
-Complete the Detail & Booking page with the booking form, usage record endpoints, and the usage form and history list. Add the health check endpoint for later ALB integration. ALB, launch template, Auto Scaling, and failover testing remain in later infrastructure tickets.
+Sprint 3 application work is complete. The launch template, ALB, Auto Scaling and failover testing remain in the later infrastructure tickets. Configure the future target group health check to use `/health` on port 3000. Cloud deployment has not been performed as part of Sprint 3.

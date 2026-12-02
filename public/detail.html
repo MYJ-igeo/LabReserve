@@ -27,6 +27,41 @@
         <p id="unavailable" class="notice" hidden>This instrument is currently unavailable for booking.</p>
         <p id="slots-status" role="status" aria-live="polite"></p>
         <ul id="slots" class="slots" aria-label="One-hour time slots"></ul>
+        <form id="booking-form" class="booking-form" hidden>
+          <h3>Reserve this instrument</h3>
+          <p id="selected-slot" class="form-help">Choose an available time above.</p>
+          <fieldset id="booking-fields" class="form-fields">
+            <label for="display-name">Your name<input id="display-name" name="displayName" autocomplete="name" maxlength="100" required></label>
+            <label for="purpose">Purpose<textarea id="purpose" name="purpose" rows="2" maxlength="1000" required></textarea></label>
+            <button id="book" type="submit" disabled>Confirm booking</button>
+          </fieldset>
+        </form>
+        <p id="booking-message" class="feedback" role="status" aria-live="polite" hidden></p>
+      </section>
+      <section class="panel" aria-labelledby="usage-title">
+        <div class="section-heading"><div><h2 id="usage-title">Record instrument use</h2><p class="form-help">Choose a past reservation. All times are New York time.</p></div>
+          <label class="date-label" for="usage-date">Reservation date<input id="usage-date" type="date" required></label>
+        </div>
+        <p id="bookings-status" role="status" aria-live="polite"></p>
+        <button id="retry-bookings" type="button" class="secondary" hidden>Retry reservations</button>
+        <form id="usage-form" hidden>
+          <fieldset id="usage-fields" class="form-fields">
+            <label for="past-booking">Past reservation<select id="past-booking" required></select></label>
+            <div class="form-columns">
+              <label for="actual-start">Actual start<input id="actual-start" type="datetime-local" required></label>
+              <label for="actual-end">Actual end<input id="actual-end" type="datetime-local" required></label>
+            </div>
+            <label class="checkbox-label" for="completed"><input id="completed" type="checkbox" checked>Experiment completed</label>
+            <label for="issue-notes">Issues or notes <span class="optional">(optional)</span><textarea id="issue-notes" rows="3" maxlength="2000" placeholder="Record any equipment issues or observations."></textarea></label>
+            <button type="submit" id="save-usage">Save usage record</button>
+          </fieldset>
+        </form>
+        <p id="usage-message" class="feedback" role="status" aria-live="polite" hidden></p>
+      </section>
+      <section class="panel" aria-labelledby="history-title">
+        <div class="section-heading"><div><h2 id="history-title">Usage history</h2><p class="form-help">Recorded use, newest reservation first.</p></div><button id="refresh-history" class="secondary" type="button">Refresh history</button></div>
+        <p id="history-status" role="status" aria-live="polite"></p>
+        <ul id="history" class="history-list" aria-label="Usage records"></ul>
       </section>
     </section>
   </main>

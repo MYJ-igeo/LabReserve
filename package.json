@@ -4,13 +4,16 @@
   "private": true,
   "description": "Laboratory instrument booking and usage records",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",
     "seed": "node --env-file-if-exists=.env scripts/seed.js",
     "db:check": "node --env-file-if-exists=.env scripts/check-database.js",
     "test": "node --test test/*.test.js",
-    "verify:sprint2": "node --env-file-if-exists=.env scripts/verify-sprint2.js"
+    "verify:sprint2": "node --env-file-if-exists=.env scripts/verify-sprint2.js",
+    "verify:sprint3": "node --env-file-if-exists=.env scripts/verify-sprint3.js"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3",
