@@ -1,0 +1,21 @@
+{
+  "verifiedAt": "2026-12-08T23:56:38.099Z",
+  "applicationUrl": "http://labreserve-alb-28604083.us-east-1.elb.amazonaws.com",
+  "sourceCommit": "0d5989effc1e335f78e937e81a11cd9b61a6b2ff",
+  "concurrentStatuses": [
+    201,
+    409
+  ],
+  "checks": [
+    "ALB served the catalog, instrument details and available slots from the deployed application",
+    "Two concurrent requests through the ALB produced one 201 and one 409; DynamoDB retained one winner",
+    "Usage save, edit, past reservation selection and history refresh passed through the ALB",
+    "Deployed usage validation returned 400 for inverted times and 404 for a missing reservation"
+  ],
+  "cleanup": "Temporary verification instrument and reservations removed",
+  "browserChecks": [
+    "Catalog and details loaded through the public ALB",
+    "Browser booking persisted and changed the chosen time to Booked",
+    "Usage form saved actual times, completion and notes; history refreshed through the ALB"
+  ]
+}

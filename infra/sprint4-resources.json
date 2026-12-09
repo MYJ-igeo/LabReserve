@@ -1,0 +1,16 @@
+{
+  "stackName": "labreserve-sprint4",
+  "region": "us-east-1",
+  "sourceCommit": "0d5989effc1e335f78e937e81a11cd9b61a6b2ff",
+  "artifactKey": "releases/0d5989effc1e335f78e937e81a11cd9b61a6b2ff.tar.gz",
+  "artifactSha256": "6137ea5edb50457dd31c2017a3e1ed2fb29775c16619add01c39789833691d25",
+  "outputs": {
+    "TargetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:478815938214:targetgroup/labreserve-app/5fa58a2ff229a03d",
+    "ArtifactBucket": "labreserve-sprint4-artifactbucket-qzg4lapfljf7",
+    "ApplicationUrl": "http://labreserve-alb-28604083.us-east-1.elb.amazonaws.com",
+    "AutoScalingGroup": "labreserve-sprint4",
+    "LoadBalancerArn": "arn:aws:elasticloadbalancing:us-east-1:478815938214:loadbalancer/app/labreserve-alb/d40068c0b3be5802",
+    "LaunchTemplate": "lt-020b94fc015f737d1",
+    "SourceCommit": "0d5989effc1e335f78e937e81a11cd9b61a6b2ff"
+  }
+}

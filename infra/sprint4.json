@@ -1,0 +1,454 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "LabReserve Sprint 4: private source archive, Ubuntu launch template, ALB and multi-AZ ASG",
+  "Parameters": {
+    "VpcId": {
+      "Type": "AWS::EC2::VPC::Id"
+    },
+    "PublicSubnetA": {
+      "Type": "AWS::EC2::Subnet::Id"
+    },
+    "PublicSubnetB": {
+      "Type": "AWS::EC2::Subnet::Id"
+    },
+    "AlbSecurityGroup": {
+      "Type": "AWS::EC2::SecurityGroup::Id"
+    },
+    "AppSecurityGroup": {
+      "Type": "AWS::EC2::SecurityGroup::Id"
+    },
+    "AppRoleName": {
+      "Type": "String"
+    },
+    "AppInstanceProfile": {
+      "Type": "String"
+    },
+    "UbuntuAmi": {
+      "Type": "AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>",
+      "Default": "/aws/service/canonical/ubuntu/server/noble/stable/current/amd64/hvm/ebs-gp3/ami-id"
+    },
+    "ArtifactKey": {
+      "Type": "String",
+      "AllowedPattern": "releases/[a-f0-9]{40}\\.tar\\.gz"
+    },
+    "ArtifactSha256": {
+      "Type": "String",
+      "AllowedPattern": "[a-f0-9]{64}"
+    },
+    "SourceCommit": {
+      "Type": "String",
+      "AllowedPattern": "[a-f0-9]{40}"
+    },
+    "NodeVersion": {
+      "Type": "String",
+      "Default": "22.23.5",
+      "AllowedPattern": "22\\.[0-9]+\\.[0-9]+"
+    },
+    "NodeSha256": {
+      "Type": "String",
+      "Default": "cdeb8670a0c81f51b4dc4ac61919f9b1ad917b304bf8221eb939570663d240f8",
+      "AllowedPattern": "[a-f0-9]{64}"
+    },
+    "MinCapacity": {
+      "Type": "Number",
+      "Default": 2,
+      "AllowedValues": [
+        0,
+        2
+      ]
+    },
+    "DesiredCapacity": {
+      "Type": "Number",
+      "Default": 2,
+      "MinValue": 0,
+      "MaxValue": 4
+    }
+  },
+  "Resources": {
+    "ArtifactBucket": {
+      "Type": "AWS::S3::Bucket",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "BucketEncryption": {
+          "ServerSideEncryptionConfiguration": [
+            {
+              "ServerSideEncryptionByDefault": {
+                "SSEAlgorithm": "AES256"
+              }
+            }
+          ]
+        },
+        "PublicAccessBlockConfiguration": {
+          "BlockPublicAcls": true,
+          "BlockPublicPolicy": true,
+          "IgnorePublicAcls": true,
+          "RestrictPublicBuckets": true
+        },
+        "OwnershipControls": {
+          "Rules": [
+            {
+              "ObjectOwnership": "BucketOwnerEnforced"
+            }
+          ]
+        },
+        "VersioningConfiguration": {
+          "Status": "Enabled"
+        },
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "LabReserve"
+          }
+        ]
+      }
+    },
+    "ArtifactBucketPolicy": {
+      "Type": "AWS::S3::BucketPolicy",
+      "Properties": {
+        "Bucket": {
+          "Ref": "ArtifactBucket"
+        },
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "s3:*",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "ArtifactBucket",
+                    "Arn"
+                  ]
+                },
+                {
+                  "Fn::Sub": "${ArtifactBucket.Arn}/*"
+                }
+              ],
+              "Condition": {
+                "Bool": {
+                  "aws:SecureTransport": "false"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "RuntimeAccess": {
+      "Type": "AWS::IAM::Policy",
+      "Properties": {
+        "PolicyName": "LabReserveDeploymentAndSSM",
+        "Roles": [
+          {
+            "Ref": "AppRoleName"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Action": "s3:GetObject",
+              "Resource": {
+                "Fn::Sub": "${ArtifactBucket.Arn}/releases/*"
+              }
+            },
+            {
+              "Effect": "Allow",
+              "Action": [
+                "ssm:UpdateInstanceInformation",
+                "ssmmessages:CreateControlChannel",
+                "ssmmessages:CreateDataChannel",
+                "ssmmessages:OpenControlChannel",
+                "ssmmessages:OpenDataChannel"
+              ],
+              "Resource": "*"
+            }
+          ]
+        }
+      }
+    },
+    "LaunchTemplate": {
+      "Type": "AWS::EC2::LaunchTemplate",
+      "DependsOn": "RuntimeAccess",
+      "Properties": {
+        "LaunchTemplateName": "labreserve-app",
+        "LaunchTemplateData": {
+          "ImageId": {
+            "Ref": "UbuntuAmi"
+          },
+          "InstanceType": "t3.micro",
+          "IamInstanceProfile": {
+            "Name": {
+              "Ref": "AppInstanceProfile"
+            }
+          },
+          "SecurityGroupIds": [
+            {
+              "Ref": "AppSecurityGroup"
+            }
+          ],
+          "MetadataOptions": {
+            "HttpTokens": "required",
+            "HttpPutResponseHopLimit": 1,
+            "HttpEndpoint": "enabled"
+          },
+          "Monitoring": {
+            "Enabled": true
+          },
+          "CreditSpecification": {
+            "CpuCredits": "unlimited"
+          },
+          "BlockDeviceMappings": [
+            {
+              "DeviceName": "/dev/sda1",
+              "Ebs": {
+                "VolumeSize": 12,
+                "VolumeType": "gp3",
+                "Encrypted": true,
+                "DeleteOnTermination": true
+              }
+            }
+          ],
+          "TagSpecifications": [
+            {
+              "ResourceType": "instance",
+              "Tags": [
+                {
+                  "Key": "Project",
+                  "Value": "LabReserve"
+                },
+                {
+                  "Key": "Name",
+                  "Value": "labreserve-app"
+                }
+              ]
+            },
+            {
+              "ResourceType": "volume",
+              "Tags": [
+                {
+                  "Key": "Project",
+                  "Value": "LabReserve"
+                },
+                {
+                  "Key": "Name",
+                  "Value": "labreserve-app"
+                }
+              ]
+            }
+          ],
+          "UserData": {
+            "Fn::Base64": {
+              "Fn::Sub": "#!/bin/bash\nset -euo pipefail\nexec > >(tee -a /var/log/labreserve-bootstrap.log) 2>&1\nexport DEBIAN_FRONTEND=noninteractive\napt-get update -y\napt-get install -y ca-certificates curl unzip xz-utils stress-ng\nif ! snap list amazon-ssm-agent >/dev/null 2>&1; then\n  snap install amazon-ssm-agent --classic\nfi\nsystemctl enable --now snap.amazon-ssm-agent.amazon-ssm-agent.service\n\ncd /tmp\ncurl --fail --location --retry 5 'https://nodejs.org/dist/v${NodeVersion}/node-v${NodeVersion}-linux-x64.tar.xz' -o node.tar.xz\nprintf '%s  node.tar.xz\\n' '${NodeSha256}' | sha256sum --check -\ntar -xJf node.tar.xz -C /usr/local --strip-components=1\ncurl --fail --location --retry 5 https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip -o awscliv2.zip\nunzip -q awscliv2.zip\n./aws/install\n\nid labreserve >/dev/null 2>&1 || useradd --system --home-dir /opt/labreserve --no-create-home --shell /usr/sbin/nologin labreserve\nmkdir -p /opt/labreserve\n# The archive comes from the private Git repository; instance credentials sign S3 access.\n# No GitHub token, long-lived AWS key, or expiring download URL is needed at boot.\nfor attempt in 1 2 3 4 5; do\n  if /usr/local/bin/aws s3 cp 's3://${ArtifactBucket}/${ArtifactKey}' /tmp/labreserve.tar.gz --region '${AWS::Region}'; then break; fi\n  sleep 10\ndone\nprintf '%s  /tmp/labreserve.tar.gz\\n' '${ArtifactSha256}' | sha256sum --check -\ntar -xzf /tmp/labreserve.tar.gz -C /opt/labreserve\ncd /opt/labreserve\nnpm ci --omit=dev --no-audit --no-fund\nprintf '%s\\n' '${SourceCommit}' > /opt/labreserve/DEPLOYED_COMMIT\nchown -R labreserve:labreserve /opt/labreserve\ncat > /etc/labreserve.env <<'ENV'\nNODE_ENV=production\nPORT=3000\nAWS_REGION=${AWS::Region}\nINSTRUMENTS_TABLE=LabReserve-Instruments\nBOOKINGS_TABLE=LabReserve-Bookings\nENV\nchmod 600 /etc/labreserve.env\ncat > /etc/systemd/system/labreserve.service <<'SERVICE'\n[Unit]\nDescription=LabReserve Express application\nWants=network-online.target\nAfter=network-online.target\n[Service]\nType=simple\nUser=labreserve\nGroup=labreserve\nWorkingDirectory=/opt/labreserve\nEnvironmentFile=/etc/labreserve.env\nExecStart=/usr/local/bin/node /opt/labreserve/server.js\nRestart=always\nRestartSec=3\nTimeoutStopSec=20\nNoNewPrivileges=true\nPrivateTmp=true\nProtectSystem=strict\nProtectHome=true\n[Install]\nWantedBy=multi-user.target\nSERVICE\nsystemctl daemon-reload\nsystemctl enable --now labreserve.service\nfor attempt in $(seq 1 30); do\n  if curl --fail --silent http://127.0.0.1:3000/health; then\n    printf '\\nLabReserve bootstrap complete\\n'\n    exit 0\n  fi\n  sleep 2\ndone\nsystemctl status labreserve.service --no-pager\nexit 1\n"
+            }
+          }
+        }
+      }
+    },
+    "LoadBalancer": {
+      "Type": "AWS::ElasticLoadBalancingV2::LoadBalancer",
+      "Properties": {
+        "Name": "labreserve-alb",
+        "Scheme": "internet-facing",
+        "Type": "application",
+        "IpAddressType": "ipv4",
+        "SecurityGroups": [
+          {
+            "Ref": "AlbSecurityGroup"
+          }
+        ],
+        "Subnets": [
+          {
+            "Ref": "PublicSubnetA"
+          },
+          {
+            "Ref": "PublicSubnetB"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "LabReserve"
+          }
+        ]
+      }
+    },
+    "TargetGroup": {
+      "Type": "AWS::ElasticLoadBalancingV2::TargetGroup",
+      "Properties": {
+        "Name": "labreserve-app",
+        "VpcId": {
+          "Ref": "VpcId"
+        },
+        "Port": 3000,
+        "Protocol": "HTTP",
+        "TargetType": "instance",
+        "HealthCheckPath": "/health",
+        "HealthCheckProtocol": "HTTP",
+        "HealthCheckIntervalSeconds": 10,
+        "HealthCheckTimeoutSeconds": 5,
+        "HealthyThresholdCount": 2,
+        "UnhealthyThresholdCount": 2,
+        "Matcher": {
+          "HttpCode": "200"
+        },
+        "TargetGroupAttributes": [
+          {
+            "Key": "deregistration_delay.timeout_seconds",
+            "Value": "15"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "LabReserve"
+          }
+        ]
+      }
+    },
+    "Listener": {
+      "Type": "AWS::ElasticLoadBalancingV2::Listener",
+      "Properties": {
+        "LoadBalancerArn": {
+          "Ref": "LoadBalancer"
+        },
+        "Port": 80,
+        "Protocol": "HTTP",
+        "DefaultActions": [
+          {
+            "Type": "forward",
+            "TargetGroupArn": {
+              "Ref": "TargetGroup"
+            }
+          }
+        ]
+      }
+    },
+    "AutoScalingGroup": {
+      "Type": "AWS::AutoScaling::AutoScalingGroup",
+      "DependsOn": [
+        "Listener",
+        "RuntimeAccess"
+      ],
+      "Properties": {
+        "AutoScalingGroupName": "labreserve-sprint4",
+        "MinSize": {
+          "Ref": "MinCapacity"
+        },
+        "DesiredCapacity": {
+          "Ref": "DesiredCapacity"
+        },
+        "MaxSize": "4",
+        "VPCZoneIdentifier": [
+          {
+            "Ref": "PublicSubnetA"
+          },
+          {
+            "Ref": "PublicSubnetB"
+          }
+        ],
+        "LaunchTemplate": {
+          "LaunchTemplateId": {
+            "Ref": "LaunchTemplate"
+          },
+          "Version": {
+            "Fn::GetAtt": [
+              "LaunchTemplate",
+              "LatestVersionNumber"
+            ]
+          }
+        },
+        "TargetGroupARNs": [
+          {
+            "Ref": "TargetGroup"
+          }
+        ],
+        "HealthCheckType": "ELB",
+        "HealthCheckGracePeriod": 600,
+        "DefaultInstanceWarmup": 180,
+        "MetricsCollection": [
+          {
+            "Granularity": "1Minute"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "LabReserve",
+            "PropagateAtLaunch": true
+          },
+          {
+            "Key": "Name",
+            "Value": "labreserve-app",
+            "PropagateAtLaunch": true
+          }
+        ]
+      },
+      "UpdatePolicy": {
+        "AutoScalingRollingUpdate": {
+          "MinInstancesInService": 1,
+          "MaxBatchSize": 1,
+          "PauseTime": "PT3M",
+          "WaitOnResourceSignals": false
+        }
+      }
+    },
+    "CpuScalingPolicy": {
+      "Type": "AWS::AutoScaling::ScalingPolicy",
+      "Properties": {
+        "AutoScalingGroupName": {
+          "Ref": "AutoScalingGroup"
+        },
+        "PolicyType": "TargetTrackingScaling",
+        "TargetTrackingConfiguration": {
+          "PredefinedMetricSpecification": {
+            "PredefinedMetricType": "ASGAverageCPUUtilization"
+          },
+          "TargetValue": 50.0,
+          "DisableScaleIn": false
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "ApplicationUrl": {
+      "Value": {
+        "Fn::Sub": "http://${LoadBalancer.DNSName}"
+      }
+    },
+    "LoadBalancerArn": {
+      "Value": {
+        "Ref": "LoadBalancer"
+      }
+    },
+    "TargetGroupArn": {
+      "Value": {
+        "Ref": "TargetGroup"
+      }
+    },
+    "AutoScalingGroup": {
+      "Value": {
+        "Ref": "AutoScalingGroup"
+      }
+    },
+    "LaunchTemplate": {
+      "Value": {
+        "Ref": "LaunchTemplate"
+      }
+    },
+    "ArtifactBucket": {
+      "Value": {
+        "Ref": "ArtifactBucket"
+      }
+    },
+    "SourceCommit": {
+      "Value": {
+        "Ref": "SourceCommit"
+      }
+    }
+  }
+}
