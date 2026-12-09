@@ -197,3 +197,13 @@ aws cloudformation delete-stack --stack-name labreserve-sprint4 --region us-east
 ```
 
 This removes the application's ASG/instances, ALB, target group, launch template and added runtime policy. It leaves the Sprint 1 stack and DynamoDB data intact. The private artifact bucket is retained deliberately; review and remove its versions separately if no longer needed. Merely stopping EC2 instances will cause the ASG to replace them.
+
+### Recorded Sprint 4 result (December 8, 2026)
+
+The deployed application passed all 20 regression tests and the live ALB/browser checks. CPU load triggered natural scale-out from 2 to 4. After load stopped, the target-tracking policy scaled in from 4 to 3 to 2; the final two healthy instances were in separate AZs. No manual desired-capacity change was used to produce the scaling results.
+
+A real reboot restarted the service. Instance termination caused automatic replacement and 52/52 monitored API requests succeeded. Explicitly stopping the app caused ELB-driven replacement; 88/90 requests succeeded, with two transient 502s during health-check detection, followed by recovery. These tests demonstrate recovery, without claiming zero failed requests or an AZ outage.
+
+See [screenshots and demo guide](docs/evidence/sprint4/demo-guide.txt), the [infrastructure verification](infra/sprint4-infrastructure-verification.json), [CloudWatch evidence](infra/sprint4-cloudwatch-verification.json) and [application verification](infra/sprint4-app-verification.json). The current application source release is pinned in the deployment manifest; merging these infrastructure files does not by itself replace the deployed application release.
+
+AWS describes [conservative target-tracking scale-in](https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html). The template uses the official [Ubuntu AMI parameter](https://documentation.ubuntu.com/aws/aws-how-to/instances/build-cloudformation-templates/) for Ubuntu 24.04.

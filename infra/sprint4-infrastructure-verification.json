@@ -1,0 +1,752 @@
+{
+  "startedAt": "2026-12-08T23:56:04.215897+00:00",
+  "applicationUrl": "http://labreserve-alb-28604083.us-east-1.elb.amazonaws.com",
+  "sourceCommit": "0d5989effc1e335f78e937e81a11cd9b61a6b2ff",
+  "events": [
+    {
+      "at": "2026-12-08T23:56:31.935732+00:00",
+      "event": "baseline_two_az",
+      "instances": [
+        {
+          "id": "i-0013d42c867d7d3aa",
+          "az": "us-east-1b",
+          "state": "InService",
+          "health": "Healthy"
+        },
+        {
+          "id": "i-0f0cc1fe2158b331e",
+          "az": "us-east-1a",
+          "state": "InService",
+          "health": "Healthy"
+        }
+      ],
+      "cpuTarget": 50,
+      "healthCheckType": "ELB"
+    },
+    {
+      "at": "2026-12-08T23:56:35.311780+00:00",
+      "event": "fresh_instance_bootstrap_verified",
+      "instance": "i-0013d42c867d7d3aa",
+      "output": "enabled\nactive\n0d5989effc1e335f78e937e81a11cd9b61a6b2ff\nOK"
+    },
+    {
+      "at": "2026-12-08T23:56:36.238556+00:00",
+      "event": "fresh_instance_bootstrap_verified",
+      "instance": "i-0f0cc1fe2158b331e",
+      "output": "enabled\nactive\n0d5989effc1e335f78e937e81a11cd9b61a6b2ff\nOK"
+    },
+    {
+      "at": "2026-12-08T23:57:12.156844+00:00",
+      "event": "reboot_persistence_verified",
+      "instance": "i-0013d42c867d7d3aa",
+      "beforeBootId": "1b6bac61-ca23-4b4e-b2ef-875e9bc0601f",
+      "afterOutput": "6e1e7b7b-dcc4-40a0-9051-446f8fda4c4b\nactive\nOK"
+    },
+    {
+      "at": "2026-12-08T23:57:41.423236+00:00",
+      "event": "cpu_load_started",
+      "instances": [
+        "i-0013d42c867d7d3aa",
+        "i-0f0cc1fe2158b331e"
+      ],
+      "automaticStopSeconds": 420
+    },
+    {
+      "at": "2026-12-09T00:03:22.281532+00:00",
+      "event": "scale_out_verified",
+      "desired": 4,
+      "healthy": 3,
+      "instances": [
+        {
+          "id": "i-0013d42c867d7d3aa",
+          "az": "us-east-1b",
+          "state": "InService",
+          "health": "Healthy"
+        },
+        {
+          "id": "i-02c21359a01cd2dbd",
+          "az": "us-east-1a",
+          "state": "InService",
+          "health": "Healthy"
+        },
+        {
+          "id": "i-0e285ca4f60169155",
+          "az": "us-east-1b",
+          "state": "InService",
+          "health": "Healthy"
+        },
+        {
+          "id": "i-0f0cc1fe2158b331e",
+          "az": "us-east-1a",
+          "state": "InService",
+          "health": "Healthy"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-09T00:03:26.565287+00:00",
+      "event": "cpu_load_stopped"
+    },
+    {
+      "at": "2026-12-09T00:03:27.148873+00:00",
+      "event": "instance_failure_injected",
+      "instance": "i-0013d42c867d7d3aa"
+    },
+    {
+      "at": "2026-12-09T00:05:12.298270+00:00",
+      "event": "instance_failure_recovered",
+      "removedInstance": "i-0013d42c867d7d3aa",
+      "instances": [
+        {
+          "id": "i-015c0e777886f58a5",
+          "az": "us-east-1b",
+          "state": "InService",
+          "health": "Healthy"
+        },
+        {
+          "id": "i-02c21359a01cd2dbd",
+          "az": "us-east-1a",
+          "state": "InService",
+          "health": "Healthy"
+        },
+        {
+          "id": "i-0e285ca4f60169155",
+          "az": "us-east-1b",
+          "state": "InService",
+          "health": "Healthy"
+        },
+        {
+          "id": "i-0f0cc1fe2158b331e",
+          "az": "us-east-1a",
+          "state": "InService",
+          "health": "Healthy"
+        }
+      ],
+      "http": {
+        "requests": 52,
+        "successful": 52,
+        "transientErrors": []
+      }
+    },
+    {
+      "at": "2026-12-09T00:05:14.144355+00:00",
+      "event": "application_failure_injected",
+      "instance": "i-0f0cc1fe2158b331e",
+      "action": "systemctl stop labreserve"
+    },
+    {
+      "at": "2026-12-09T00:08:21.328035+00:00",
+      "event": "application_failure_recovered",
+      "removedInstance": "i-0f0cc1fe2158b331e",
+      "targetMarkedUnhealthyOrDraining": true,
+      "instances": [
+        {
+          "id": "i-015c0e777886f58a5",
+          "az": "us-east-1b",
+          "state": "InService",
+          "health": "Healthy"
+        },
+        {
+          "id": "i-02c21359a01cd2dbd",
+          "az": "us-east-1a",
+          "state": "InService",
+          "health": "Healthy"
+        },
+        {
+          "id": "i-07de13bee1754fa79",
+          "az": "us-east-1a",
+          "state": "InService",
+          "health": "Healthy"
+        },
+        {
+          "id": "i-0e285ca4f60169155",
+          "az": "us-east-1b",
+          "state": "InService",
+          "health": "Healthy"
+        }
+      ],
+      "http": {
+        "requests": 90,
+        "successful": 88,
+        "transientErrors": [
+          {
+            "at": "2026-12-09T00:05:21.453446+00:00",
+            "status": "HTTP Error 502: Bad Gateway",
+            "ms": 27
+          },
+          {
+            "at": "2026-12-09T00:05:25.529244+00:00",
+            "status": "HTTP Error 502: Bad Gateway",
+            "ms": 37
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-09T00:22:43.638406+00:00",
+      "event": "scale_in_verified",
+      "instances": [
+        {
+          "id": "i-07de13bee1754fa79",
+          "az": "us-east-1a",
+          "state": "InService",
+          "health": "Healthy"
+        },
+        {
+          "id": "i-0e285ca4f60169155",
+          "az": "us-east-1b",
+          "state": "InService",
+          "health": "Healthy"
+        }
+      ],
+      "min": 2,
+      "desired": 2,
+      "max": 4
+    }
+  ],
+  "completedAt": "2026-12-09T00:22:43.640807+00:00",
+  "status": "passed",
+  "capacityTimeline": [
+    {
+      "at": "2026-12-08T23:56:05.260701+00:00",
+      "desired": 2,
+      "membersIncludingTerminating": 2,
+      "healthyTargets": 0
+    },
+    {
+      "at": "2026-12-08T23:56:31.391032+00:00",
+      "desired": 2,
+      "membersIncludingTerminating": 2,
+      "healthyTargets": 2
+    },
+    {
+      "at": "2026-12-08T23:57:13.295660+00:00",
+      "desired": 2,
+      "membersIncludingTerminating": 2,
+      "healthyTargets": 1
+    },
+    {
+      "at": "2026-12-08T23:57:39.515880+00:00",
+      "desired": 2,
+      "membersIncludingTerminating": 2,
+      "healthyTargets": 2
+    },
+    {
+      "at": "2026-12-08T23:57:42.358036+00:00",
+      "desired": 2,
+      "membersIncludingTerminating": 2,
+      "healthyTargets": 2
+    },
+    {
+      "at": "2026-12-08T23:58:08.799972+00:00",
+      "desired": 2,
+      "membersIncludingTerminating": 2,
+      "healthyTargets": 2
+    },
+    {
+      "at": "2026-12-08T23:58:34.902743+00:00",
+      "desired": 2,
+      "membersIncludingTerminating": 2,
+      "healthyTargets": 2
+    },
+    {
+      "at": "2026-12-08T23:59:01.257278+00:00",
+      "desired": 2,
+      "membersIncludingTerminating": 2,
+      "healthyTargets": 2
+    },
+    {
+      "at": "2026-12-08T23:59:27.325735+00:00",
+      "desired": 2,
+      "membersIncludingTerminating": 2,
+      "healthyTargets": 2
+    },
+    {
+      "at": "2026-12-08T23:59:53.544935+00:00",
+      "desired": 2,
+      "membersIncludingTerminating": 2,
+      "healthyTargets": 2
+    },
+    {
+      "at": "2026-12-09T00:00:19.742882+00:00",
+      "desired": 2,
+      "membersIncludingTerminating": 2,
+      "healthyTargets": 2
+    },
+    {
+      "at": "2026-12-09T00:00:45.832571+00:00",
+      "desired": 2,
+      "membersIncludingTerminating": 2,
+      "healthyTargets": 2
+    },
+    {
+      "at": "2026-12-09T00:01:11.814921+00:00",
+      "desired": 2,
+      "membersIncludingTerminating": 2,
+      "healthyTargets": 2
+    },
+    {
+      "at": "2026-12-09T00:01:37.951228+00:00",
+      "desired": 2,
+      "membersIncludingTerminating": 2,
+      "healthyTargets": 2
+    },
+    {
+      "at": "2026-12-09T00:02:04.009988+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 2
+    },
+    {
+      "at": "2026-12-09T00:02:30.101456+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 2
+    },
+    {
+      "at": "2026-12-09T00:02:56.169449+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 2
+    },
+    {
+      "at": "2026-12-09T00:03:22.280489+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 3
+    },
+    {
+      "at": "2026-12-09T00:03:28.100838+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 3
+    },
+    {
+      "at": "2026-12-09T00:03:54.253828+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 5,
+      "healthyTargets": 3
+    },
+    {
+      "at": "2026-12-09T00:04:20.364955+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 3
+    },
+    {
+      "at": "2026-12-09T00:04:46.269517+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 3
+    },
+    {
+      "at": "2026-12-09T00:05:12.295530+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:05:13.209132+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:05:15.047614+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:05:25.956258+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:05:36.865590+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 3
+    },
+    {
+      "at": "2026-12-09T00:05:47.816713+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 3
+    },
+    {
+      "at": "2026-12-09T00:05:58.801572+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 3
+    },
+    {
+      "at": "2026-12-09T00:06:09.696983+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 3
+    },
+    {
+      "at": "2026-12-09T00:06:20.721021+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 3
+    },
+    {
+      "at": "2026-12-09T00:06:31.875227+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 3
+    },
+    {
+      "at": "2026-12-09T00:06:42.827640+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 3
+    },
+    {
+      "at": "2026-12-09T00:06:53.787162+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 5,
+      "healthyTargets": 3
+    },
+    {
+      "at": "2026-12-09T00:07:04.819466+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 5,
+      "healthyTargets": 3
+    },
+    {
+      "at": "2026-12-09T00:07:15.696236+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 5,
+      "healthyTargets": 3
+    },
+    {
+      "at": "2026-12-09T00:07:26.638670+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 5,
+      "healthyTargets": 3
+    },
+    {
+      "at": "2026-12-09T00:07:37.598113+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 5,
+      "healthyTargets": 3
+    },
+    {
+      "at": "2026-12-09T00:07:48.515622+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 3
+    },
+    {
+      "at": "2026-12-09T00:07:59.414436+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 3
+    },
+    {
+      "at": "2026-12-09T00:08:10.349317+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 3
+    },
+    {
+      "at": "2026-12-09T00:08:21.325128+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:08:22.242616+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:08:48.314531+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:09:14.581973+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:09:40.778031+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:10:06.820165+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:10:32.934172+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:10:58.997022+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:11:25.075905+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:11:51.229704+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:12:17.484133+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:12:43.442254+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:13:09.551712+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:13:35.674744+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:14:01.908433+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:14:27.991210+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:14:54.236210+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:15:20.305696+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:15:46.353279+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:16:12.426768+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:16:38.414039+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:17:04.462020+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:17:30.647638+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:17:56.768961+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:18:22.908200+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:18:49.060173+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:19:15.179010+00:00",
+      "desired": 4,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:19:41.267282+00:00",
+      "desired": 3,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 4
+    },
+    {
+      "at": "2026-12-09T00:20:07.229772+00:00",
+      "desired": 3,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 3
+    },
+    {
+      "at": "2026-12-09T00:20:33.314771+00:00",
+      "desired": 3,
+      "membersIncludingTerminating": 4,
+      "healthyTargets": 3
+    },
+    {
+      "at": "2026-12-09T00:20:59.370510+00:00",
+      "desired": 3,
+      "membersIncludingTerminating": 3,
+      "healthyTargets": 3
+    },
+    {
+      "at": "2026-12-09T00:21:25.443409+00:00",
+      "desired": 2,
+      "membersIncludingTerminating": 3,
+      "healthyTargets": 3
+    },
+    {
+      "at": "2026-12-09T00:21:51.458566+00:00",
+      "desired": 2,
+      "membersIncludingTerminating": 3,
+      "healthyTargets": 2
+    },
+    {
+      "at": "2026-12-09T00:22:17.589806+00:00",
+      "desired": 2,
+      "membersIncludingTerminating": 3,
+      "healthyTargets": 2
+    },
+    {
+      "at": "2026-12-09T00:22:43.635741+00:00",
+      "desired": 2,
+      "membersIncludingTerminating": 2,
+      "healthyTargets": 2
+    }
+  ],
+  "configuration": {
+    "MinSize": 2,
+    "DesiredCapacity": 2,
+    "MaxSize": 4,
+    "HealthCheckType": "ELB",
+    "HealthCheckGracePeriod": 600,
+    "DefaultInstanceWarmup": 180,
+    "AvailabilityZones": [
+      "us-east-1a",
+      "us-east-1b"
+    ],
+    "cpuPolicy": {
+      "PredefinedMetricSpecification": {
+        "PredefinedMetricType": "ASGAverageCPUUtilization"
+      },
+      "TargetValue": 50.0,
+      "DisableScaleIn": false
+    }
+  },
+  "scalingActivities": [
+    {
+      "StartTime": "2026-12-09T00:21:27.454000+00:00",
+      "StatusCode": "Successful",
+      "Description": "Terminating EC2 instance: i-02c21359a01cd2dbd",
+      "Cause": "At 2026-12-09T00:21:23Z a monitor alarm TargetTracking-labreserve-sprint4-AlarmLow-dc857d9e-456a-46c5-aa18-e8aba9b2f924 in state ALARM triggered policy labreserve-sprint4-CpuScalingPolicy-YBej4hp4FPEd changing the desired capacity from 3 to 2.  At 2026-12-09T00:21:27Z an instance was taken out of service in response to a difference between desired and actual capacity, shrinking the capacity from 3 to 2.  At 2026-12-09T00:21:27Z instance i-02c21359a01cd2dbd was selected for termination."
+    },
+    {
+      "StartTime": "2026-12-09T00:19:50.089000+00:00",
+      "StatusCode": "Successful",
+      "Description": "Terminating EC2 instance: i-015c0e777886f58a5",
+      "Cause": "At 2026-12-09T00:19:40Z a monitor alarm TargetTracking-labreserve-sprint4-AlarmLow-dc857d9e-456a-46c5-aa18-e8aba9b2f924 in state ALARM triggered policy labreserve-sprint4-CpuScalingPolicy-YBej4hp4FPEd changing the desired capacity from 4 to 3.  At 2026-12-09T00:19:49Z an instance was taken out of service in response to a difference between desired and actual capacity, shrinking the capacity from 4 to 3.  At 2026-12-09T00:19:50Z instance i-015c0e777886f58a5 was selected for termination."
+    },
+    {
+      "StartTime": "2026-12-09T00:06:46.756000+00:00",
+      "StatusCode": "Successful",
+      "Description": "Launching a new EC2 instance: i-07de13bee1754fa79",
+      "Cause": "At 2026-12-09T00:06:44Z an instance was launched in response to an unhealthy instance needing to be replaced."
+    },
+    {
+      "StartTime": "2026-12-09T00:06:44.679000+00:00",
+      "StatusCode": "Successful",
+      "Description": "Terminating EC2 instance: i-0f0cc1fe2158b331e",
+      "Cause": "At 2026-12-09T00:06:44Z an instance was taken out of service in response to an ELB system health check failure."
+    },
+    {
+      "StartTime": "2026-12-09T00:03:31.695000+00:00",
+      "StatusCode": "Successful",
+      "Description": "Launching a new EC2 instance: i-015c0e777886f58a5",
+      "Cause": "At 2026-12-09T00:03:29Z an instance was started in response to a difference between desired and actual capacity, increasing the capacity from 3 to 4."
+    },
+    {
+      "StartTime": "2026-12-09T00:03:27.086000+00:00",
+      "StatusCode": "Successful",
+      "Description": "Terminating EC2 instance: i-0013d42c867d7d3aa",
+      "Cause": "At 2026-12-09T00:03:27Z instance i-0013d42c867d7d3aa was taken out of service in response to a user request."
+    },
+    {
+      "StartTime": "2026-12-09T00:01:54.270000+00:00",
+      "StatusCode": "Successful",
+      "Description": "Launching a new EC2 instance: i-02c21359a01cd2dbd",
+      "Cause": "At 2026-12-09T00:01:46Z a monitor alarm TargetTracking-labreserve-sprint4-AlarmHigh-7b87ac67-1351-46fe-a308-a688323a3b7f in state ALARM triggered policy labreserve-sprint4-CpuScalingPolicy-YBej4hp4FPEd changing the desired capacity from 2 to 4.  At 2026-12-09T00:01:52Z an instance was started in response to a difference between desired and actual capacity, increasing the capacity from 2 to 4."
+    },
+    {
+      "StartTime": "2026-12-09T00:01:54.010000+00:00",
+      "StatusCode": "Successful",
+      "Description": "Launching a new EC2 instance: i-0e285ca4f60169155",
+      "Cause": "At 2026-12-09T00:01:46Z a monitor alarm TargetTracking-labreserve-sprint4-AlarmHigh-7b87ac67-1351-46fe-a308-a688323a3b7f in state ALARM triggered policy labreserve-sprint4-CpuScalingPolicy-YBej4hp4FPEd changing the desired capacity from 2 to 4.  At 2026-12-09T00:01:52Z an instance was started in response to a difference between desired and actual capacity, increasing the capacity from 2 to 4."
+    },
+    {
+      "StartTime": "2026-12-08T23:54:47.396000+00:00",
+      "StatusCode": "Successful",
+      "Description": "Launching a new EC2 instance: i-0f0cc1fe2158b331e",
+      "Cause": "At 2026-12-08T23:54:40Z a user request update of AutoScalingGroup constraints to min: 2, max: 4, desired: 2 changing the desired capacity from 0 to 2.  At 2026-12-08T23:54:45Z an instance was started in response to a difference between desired and actual capacity, increasing the capacity from 0 to 2."
+    },
+    {
+      "StartTime": "2026-12-08T23:54:47.308000+00:00",
+      "StatusCode": "Successful",
+      "Description": "Launching a new EC2 instance: i-0013d42c867d7d3aa",
+      "Cause": "At 2026-12-08T23:54:40Z a user request update of AutoScalingGroup constraints to min: 2, max: 4, desired: 2 changing the desired capacity from 0 to 2.  At 2026-12-08T23:54:45Z an instance was started in response to a difference between desired and actual capacity, increasing the capacity from 0 to 2."
+    }
+  ],
+  "regressionTests": {
+    "passed": 20,
+    "failed": 0
+  }
+}
