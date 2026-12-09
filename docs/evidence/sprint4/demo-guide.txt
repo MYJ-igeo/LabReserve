@@ -1,0 +1,45 @@
+LabReserve Sprint 4 演示说明
+
+网站：http://labreserve-alb-28604083.us-east-1.elb.amazonaws.com
+AWS 区域：us-east-1（N. Virginia）
+CloudFormation：labreserve-sprint4
+Auto Scaling Group：labreserve-sprint4
+Load Balancer：labreserve-alb
+Target Group：labreserve-app
+Launch Template：labreserve-app
+
+网页演示
+打开网站，列表中有六台样例仪器，其中 Analytical Balance 不可预约。
+打开一台可用仪器，选择未来日期和空闲时段，填写姓名及用途，提交后显示确认，时段变成 Booked。
+已预约及过去时段无法选择；不可用仪器不显示预约表单。
+使用记录只对应已经结束的预约。刚建立的未来预约不能立刻填写使用记录。
+
+使用记录演示
+如果没有历史预约，在项目目录运行：
+node --env-file-if-exists=.env scripts/verify-sprint4-app.js --browser
+脚本会建立一台临时演示仪器和过去的预约，打印可直接打开的线上演示网址及过去日期。
+打开网址，在 Reservation date 选择脚本打印的 pastDate，填写实际开始、结束、完成状态和备注，点击 Save usage record。
+下方历史应立即显示实际时间、完成状态和问题备注。修改记录并再次保存，可以看到更新。
+演示结束后回到运行脚本的终端按 Enter，清理这次临时数据，不影响原来的六台仪器。
+
+AWS 演示
+在 EC2 → Auto Scaling Groups 中打开 labreserve-sprint4。
+查看正常容量：Min 2 / Desired 2 / Max 4，两个 AZ 分别有一台健康实例。
+查看 Automatic scaling：平均 CPU 目标为 50%。
+查看 Details：EC2、ELB 健康检查，启动宽限期为 600 秒。
+在 Target Groups 中打开 labreserve-app，查看端口 3000、/health 和健康目标。
+启动脚本自动安装并启动应用；systemd 让应用在重启后恢复，不依赖手工 SSH 设置。
+仓库保持私有。EC2 用实例角色获取私有部署包及访问 DynamoDB，启动脚本不保存 GitHub token 或 AWS 长期密钥。
+
+扩缩容和故障证据
+扩容、缩容、实例终止和停止应用都应使用已保存的截图和测试报告说明，避免课堂上等待完整的告警观察窗口。
+不要把这两种故障称为 AZ 故障：测试分别是终止一台 EC2，以及执行 systemctl stop labreserve。
+实例终止测试中，52 次请求全部成功；停止应用测试中，90 次请求有 88 次成功，健康检查识别故障前出现 2 次短暂 502，之后恢复。
+完整的时间、实例 ID 和结果见项目 infra/sprint4-infrastructure-verification.json。
+网页与数据库验证见项目 infra/sprint4-app-verification.json。
+截图保存在项目 docs/evidence/sprint4，也保存在当前 outputs 文件夹。
+
+费用和结束后的处理
+两台 EC2、ALB、磁盘、公共 IPv4、监控及存储保持运行并计费。
+演示结束、不再使用后，按 README 的说明删除 labreserve-sprint4。
+不要只手动停止 EC2，否则 ASG 会再次补实例。

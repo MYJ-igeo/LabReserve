@@ -1,6 +1,6 @@
 # LabReserve
 
-LabReserve is a web application for booking shared laboratory instruments and recording actual usage. Sprint 1 established the Express project, DynamoDB model and sample data, and the AWS network and instance permissions. Sprint 2 added live instrument browsing, availability queries, and booking creation with database-enforced slot uniqueness. Sprint 3 completes browser booking, usage recording and history, and the load balancer health endpoint.
+LabReserve is a web application for booking shared laboratory instruments and recording actual usage. Sprint 1 established the Express project, DynamoDB model and sample data, and the AWS network and instance permissions. Sprint 2 added live instrument browsing, availability queries, and booking creation with database-enforced slot uniqueness. Sprint 3 completes browser booking, usage recording and history, and the load balancer health endpoint. Sprint 4 deploys the application behind an AWS ALB with multi-AZ automatic scaling.
 
 ## Run locally
 
@@ -156,4 +156,54 @@ Collaborators can use pull requests to review each other's changes. Keep local e
 
 ## Next sprint
 
-Sprint 3 application work is complete. The launch template, ALB, Auto Scaling and failover testing remain in the later infrastructure tickets. Configure the future target group health check to use `/health` on port 3000. Cloud deployment has not been performed as part of Sprint 3.
+Sprint 4 deploys the approved application version to AWS. Final slides/demo preparation and the optional custom domain and cancellation feature remain in the backlog.
+
+## Sprint 4 AWS deployment
+
+The deployed address and resource identifiers are recorded in `infra/sprint4-resources.json`. The application runs behind an internet-facing HTTP ALB. Two Ubuntu 24.04 `t3.micro` instances normally run across us-east-1a and us-east-1b; the ASG has min 2, desired 2 and max 4, ELB health checks, a 600-second startup grace period and a 50% average CPU target. EC2 detailed monitoring provides one-minute CPU data. Application and database calls remain stateless across instances.
+
+The launch template requires IMDSv2, encrypts the 12 GiB gp3 root volume, uses the existing EC2 security group and instance profile, and runs `infra/bootstrap/user-data.sh`. It installs a pinned, checksum-verified Node.js 22 release, downloads the application archive and installs dependencies with `npm ci`. A non-root systemd service starts the application, restarts it after a crash and starts it after reboot. Port 3000 accepts only the ALB security group; no SSH port is opened. Systems Manager is used for scoped deployment checks and fault tests.
+
+The source repository stays private. A Git archive of `origin/main` is uploaded to an encrypted, versioned private S3 bucket; its commit and SHA-256 are pinned in the launch template. The instance role can read only the release prefix and retains its table-specific DynamoDB permissions. User data contains neither a GitHub token nor long-lived AWS credentials. This replaces an unauthenticated clone of the private repository with a repeatable source release.
+
+Deploy with an AWS identity allowed to manage the project stack and its resources, plus Python 3, AWS CLI v2 and Git:
+
+```sh
+python3 scripts/deploy-sprint4.py
+```
+
+The helper fetches `origin/main`, archives that commit, renders the user-data source into the template and validates it. On first deployment it creates the private bucket and ALB before starting instances, uploads the release, then sets min/desired to 2. Later deployments update the launch template and use a rolling replacement. It reuses the Sprint 1 network, security groups, DynamoDB tables and instance profile. It adds private release download and SSM agent channel permissions to the existing role. The live outputs are saved locally after CloudFormation completes.
+
+### Verification and demonstration
+
+```sh
+npm test
+node --env-file-if-exists=.env scripts/verify-sprint4-app.js
+python3 scripts/verify-sprint4-infrastructure.py
+```
+
+The application verifier calls the public ALB for catalog, detail, availability, concurrent booking, usage and history checks. It uses a uniquely named temporary instrument and a deliberately seeded past reservation, then removes its own fixtures. Add `--browser` to keep those fixtures while manually demonstrating the printed detail URL, then press Enter to clean them up.
+
+The infrastructure verifier operates only on the named LabReserve ASG. It verifies both AZs, service enablement and an actual reboot, applies bounded CPU load for at most seven minutes, and waits for real target-tracking scale-out. It then stops the load, terminates one test instance without reducing desired capacity, and explicitly stops the app on another. It verifies ALB routing and ASG replacement, then waits for natural scale-in to two. These are instance-level and application-level failure tests, not an AZ outage. Requests can fail briefly while an abruptly stopped application is still being detected by ALB health checks; the report retains any observed transient errors.
+
+The verifiers produce `infra/sprint4-app-verification.json` and `infra/sprint4-infrastructure-verification.json`, including timestamped capacity samples, replacement instance IDs and HTTP outcomes. CPU target-tracking scale-in uses AWS-managed alarm evaluation and can take 15–25 minutes after load ends or replacement instances finish warming up. Do not run the disruptive infrastructure verifier during a live presentation.
+
+### Running costs and cleanup
+
+The two EC2 instances, their volumes, public IPv4 addresses and ALB remain running for the demo and incur AWS charges. Scaling tests temporarily increase capacity, bounded by max 4. Detailed monitoring and artifact storage also have AWS charges. Delete the application stack when the project is finished:
+
+```sh
+aws cloudformation delete-stack --stack-name labreserve-sprint4 --region us-east-1
+```
+
+This removes the application's ASG/instances, ALB, target group, launch template and added runtime policy. It leaves the Sprint 1 stack and DynamoDB data intact. The private artifact bucket is retained deliberately; review and remove its versions separately if no longer needed. Merely stopping EC2 instances will cause the ASG to replace them.
+
+### Recorded Sprint 4 result (December 8, 2026)
+
+The deployed application passed all 20 regression tests and the live ALB/browser checks. CPU load triggered natural scale-out from 2 to 4. After load stopped, the target-tracking policy scaled in from 4 to 3 to 2; the final two healthy instances were in separate AZs. No manual desired-capacity change was used to produce the scaling results.
+
+A real reboot restarted the service. Instance termination caused automatic replacement and 52/52 monitored API requests succeeded. Explicitly stopping the app caused ELB-driven replacement; 88/90 requests succeeded, with two transient 502s during health-check detection, followed by recovery. These tests demonstrate recovery, without claiming zero failed requests or an AZ outage.
+
+See [screenshots and demo guide](docs/evidence/sprint4/demo-guide.txt), the [infrastructure verification](infra/sprint4-infrastructure-verification.json), [CloudWatch evidence](infra/sprint4-cloudwatch-verification.json) and [application verification](infra/sprint4-app-verification.json). The current application source release is pinned in the deployment manifest; merging these infrastructure files does not by itself replace the deployed application release.
+
+AWS describes [conservative target-tracking scale-in](https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html). The template uses the official [Ubuntu AMI parameter](https://documentation.ubuntu.com/aws/aws-how-to/instances/build-cloudformation-templates/) for Ubuntu 24.04.
