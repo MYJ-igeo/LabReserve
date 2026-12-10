@@ -37,6 +37,13 @@
           </fieldset>
         </form>
         <p id="booking-message" class="feedback" role="status" aria-live="polite" hidden></p>
+        <div class="reservations">
+          <h3>Reservations on this date</h3>
+          <p class="form-help">Future reservations can be cancelled. This course prototype has no user accounts.</p>
+          <p id="reservations-status" role="status" aria-live="polite"></p>
+          <ul id="reservations" class="history-list" aria-label="Reservations on selected date"></ul>
+          <p id="cancellation-message" class="feedback" role="status" aria-live="polite" hidden></p>
+        </div>
       </section>
       <section class="panel" aria-labelledby="usage-title">
         <div class="section-heading"><div><h2 id="usage-title">Record instrument use</h2><p class="form-help">Choose a past reservation. All times are New York time.</p></div>

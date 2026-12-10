@@ -154,9 +154,19 @@ aws cloudformation describe-stacks --region us-east-1 \
 
 Collaborators can use pull requests to review each other's changes. Keep local environment files and AWS credentials out of Git.
 
-## Next sprint
+## Sprint 5: cancellation and final demonstration
 
-Sprint 4 deploys the approved application version to AWS. Final slides/demo preparation and the optional custom domain and cancellation feature remain in the backlog.
+The detail page lists reservations for the selected availability date. A future reservation has a Cancel button, an explicit confirmation, and a Keep reservation option. Successful cancellation refreshes the reservation list and availability. Started and past reservations cannot be cancelled. Instruments that later become unavailable can still have their future reservations cancelled.
+
+`GET /api/instruments/:id/reservations?date=YYYY-MM-DD` returns reservations with `cancellable` and `cancellationToken`. `DELETE /api/bookings/:instrumentId/:slot` accepts JSON `{ "cancellationToken": "revision from the list" }`. Encode the `#` in the slot as `%23`. New bookings receive a UUID `bookingId`; older bookings use their original `createdAt` revision. A conditional delete checks that the revision still matches, so a stale page cannot remove a replacement reservation at the same key. Past/invalid requests return 400, missing bookings 404 and changed revisions 409. This revision is a concurrency guard, not authentication. The classroom prototype still has no accounts or ownership controls.
+
+Run `npm test` for the 26-test regression suite. Cancellation tests include releasing and rebooking a slot, protecting past records, legacy records, stale revisions and unrelated bookings. The existing booking, usage, history and time-zone tests remain included.
+
+For a clean presentation fixture, run `node --env-file-if-exists=.env scripts/demo-sprint5.js`. It prints the live detail URL and dates, creates one uniquely named temporary instrument and an explicit ended reservation, then waits. Book future slots through the normal page, demonstrate cancellation, and record usage against the prepared past booking. Press Enter in that terminal after the demo to remove only that demo instrument and its reservations. If the terminal is forcibly closed, run `node --env-file-if-exists=.env scripts/demo-sprint5.js --cleanup <printed-instrument-id>`. Cleanup refuses instruments without the Sprint 5 marker. Do not use real student reservations as demo data.
+
+Presentation materials cover the timeline, completed features, actual deployed architecture, database concurrency, measured scaling and recovery results, challenges, limitations and AI assistance. The speaking split is a proposed presentation plan, not a record of code authorship. Both teammates must rehearse together before the final presentation. Saved scaling measurements and screenshots provide the fallback; do not rerun the disruptive load/failure verifier during the presentation.
+
+The Route 53 bonus requires a team-owned domain. No domain purchase or public hosted zone has been created for Sprint 5 while the domain choice is pending. The application remains accessible at its ALB URL. The existing deployment instructions below can deploy an approved `origin/main` version without changing the database or network design.
 
 ## Sprint 4 AWS deployment
 

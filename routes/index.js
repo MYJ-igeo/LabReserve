@@ -1,8 +1,9 @@
 import { Router } from 'express';
-import { PutCommand } from '@aws-sdk/lib-dynamodb';
+import { randomUUID } from 'node:crypto';
+import { DeleteCommand, PutCommand } from '@aws-sdk/lib-dynamodb';
 import { bookingsTable, client } from '../db/client.js';
-import { getBookingsForDate, getInstrument, listInstruments } from '../db/instruments.js';
-import { bookingHours, isValidDate, slotHasStarted, slotKey, timeZone } from '../db/booking-time.js';
+import { getBooking, getBookingsForDate, getInstrument, listInstruments } from '../db/instruments.js';
+import { bookingHours, isValidDate, parseSlot, slotHasStarted, slotKey, timeZone } from '../db/booking-time.js';
 import usage from './usage.js';
 
 const router = Router();
@@ -78,6 +79,64 @@ router.get('/instruments/:id/slots', async (req, res) => {
   });
 });
 
+router.get('/instruments/:id/reservations', async (req, res) => {
+  if (!isValidDate(req.query.date)) {
+    throw requestError(400, 'INVALID_DATE', 'Choose a valid date in YYYY-MM-DD format.');
+  }
+  const instrument = await findInstrument(req.params.id);
+  const bookings = await getBookingsForDate(instrument.instrumentId, req.query.date);
+  const now = new Date();
+  res.set('Cache-Control', 'no-store').json(bookings.map(booking => {
+    const slot = parseSlot(booking.slot);
+    return {
+      instrumentId: booking.instrumentId, slot: booking.slot,
+      displayName: booking.displayName, purpose: booking.purpose,
+      // A revision prevents a stale page from cancelling a replacement booking.
+      // It is not authentication or proof of ownership in this course prototype.
+      cancellationToken: booking.bookingId || booking.createdAt,
+      cancellable: Boolean(slot && !slotHasStarted(slot.date, slot.hour, now)),
+    };
+  }));
+});
+
+router.delete('/bookings/:instrumentId/:slot', async (req, res) => {
+  const instrumentId = requireInstrumentId(req.params.instrumentId);
+  const slot = parseSlot(req.params.slot);
+  if (!slot) throw requestError(400, 'INVALID_SLOT', 'Provide a valid booking slot.');
+  if (slotHasStarted(slot.date, slot.hour)) {
+    throw requestError(400, 'BOOKING_ALREADY_STARTED', 'Only future reservations can be cancelled.');
+  }
+  const token = req.body?.cancellationToken;
+  if (typeof token !== 'string' || !token || token.length > 100) {
+    throw requestError(400, 'MISSING_CANCELLATION_TOKEN', 'Refresh the reservations before cancelling.');
+  }
+  const booking = await getBooking(instrumentId, req.params.slot);
+  if (!booking) throw requestError(404, 'BOOKING_NOT_FOUND', 'Booking not found.');
+  if (token !== (booking.bookingId || booking.createdAt)) {
+    throw requestError(409, 'BOOKING_CHANGED', 'This reservation has changed. Refresh before cancelling.');
+  }
+  // Recheck after the database read in case it crossed the start of the hour.
+  if (slotHasStarted(slot.date, slot.hour)) {
+    throw requestError(400, 'BOOKING_ALREADY_STARTED', 'Only future reservations can be cancelled.');
+  }
+  try {
+    await client.send(new DeleteCommand({
+      TableName: bookingsTable, Key: { instrumentId, slot: req.params.slot },
+      ConditionExpression: booking.bookingId
+        ? 'attribute_exists(instrumentId) AND #revision = :revision'
+        : 'attribute_exists(instrumentId) AND #revision = :revision AND attribute_not_exists(bookingId)',
+      ExpressionAttributeNames: { '#revision': booking.bookingId ? 'bookingId' : 'createdAt' },
+      ExpressionAttributeValues: { ':revision': token },
+    }));
+  } catch (error) {
+    if (error.name === 'ConditionalCheckFailedException') {
+      throw requestError(409, 'BOOKING_CHANGED', 'This reservation changed or was already cancelled. Refresh the list.');
+    }
+    throw error;
+  }
+  res.set('Cache-Control', 'no-store').json({ cancelled: true, instrumentId, slot: req.params.slot });
+});
+
 router.post('/bookings', async (req, res) => {
   const { instrumentId, date, hour: inputHour, displayName, purpose } = req.body || {};
   requireInstrumentId(instrumentId);
@@ -107,6 +166,7 @@ router.post('/bookings', async (req, res) => {
 
   const booking = {
     instrumentId: instrument.instrumentId,
+    bookingId: randomUUID(),
     slot: slotKey(date, hour),
     displayName: displayName.trim(),
     purpose: purpose.trim(),

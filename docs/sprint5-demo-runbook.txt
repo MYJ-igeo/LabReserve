@@ -1,0 +1,94 @@
+LabReserve Sprint 5 demo runbook / 演示步骤
+
+Suggested timing: about 5 minutes for the demo, in addition to the spoken slides. The assignment excerpt does not specify a presentation duration. Adjust this plan to the teacher's actual time limit.
+建议演示约 5 分钟，另加 PPT 讲述时间。现有要求没有给出固定时长，以老师现场要求为准。
+
+Before presenting / 上台前
+
+Both students open the final PowerPoint and rehearse the handovers. Yujie can show the application and database behavior. Yuni can show the AWS architecture and measured scaling evidence. This is a proposed speaking split, not a claim about who wrote each file.
+两个人先打开最终 PPT，练习交接。建议 Yujie 展示应用和数据库行为，Yuni 展示 AWS 架构和扩缩容证据。这是讲述安排，不是代码历史分工。
+
+Open the application, GitHub repository, Trello board and relevant AWS console tabs before class. Use the AWS region us-east-1. Confirm /health returns OK and the target group has two healthy targets in separate AZs.
+课前打开网站、GitHub、Trello 和 AWS 控制台。区域选 us-east-1。确认 /health 返回 OK，target group 有两个健康 target，分布在不同可用区。
+
+Application: http://labreserve-alb-28604083.us-east-1.elb.amazonaws.com
+Repository: https://github.com/MYJ-igeo/LabReserve
+Board: https://trello.com/b/mp7YZWVI/csye6225
+
+Prepare isolated demo data / 准备独立演示数据
+
+In the repository terminal, run node --env-file-if-exists=.env scripts/demo-sprint5.js with the AWS account credentials already configured. Leave that terminal open. The command prints a unique instrument URL, a future date and a past date. The past reservation is deliberately seeded for demonstration, because the normal API correctly refuses past bookings.
+在仓库终端运行 node --env-file-if-exists=.env scripts/demo-sprint5.js，使用已配置的 AWS 身份。不要关闭终端。程序会打印独立仪器网址、未来日期和过去日期。过去的预约是明确准备的演示数据，因为正常 API 不允许倒填预约。
+
+Do not print or project AWS credentials, environment files or browser password screens.
+不要投屏 AWS 密钥、环境文件或浏览器密码界面。
+
+Demo 1: browse / 浏览
+
+Yujie opens the catalogue and points out an available instrument and the unavailable balance. Open the printed presentation-demo instrument URL.
+Yujie 打开仪器列表，指出可用仪器和不可用的天平，再打开程序打印的演示仪器网址。
+
+Say: The browser fetches the instrument data from our Express API. Instrument status controls whether new reservations are allowed.
+可以说：浏览器通过 Express API 获取仪器数据，仪器状态决定能否接受新预约。
+
+Demo 2: reserve / 预约
+
+Choose the printed future date and the 09:00–10:00 available slot. Enter Demo student and Sample observation, then confirm. The page should show Booking confirmed and disable that slot as Booked. Refresh, choose the same date again and show that it remains booked.
+选择打印的未来日期和 09:00–10:00，姓名填 Demo student，用途填 Sample observation，提交。页面应显示 Booking confirmed，该时段变成 Booked。刷新后重新选择同一天，确认记录仍在。
+
+Say: The page is not the final protection against double booking. The API uses a conditional DynamoDB write. Our concurrent request test produced one 201 and one 409.
+可以说：前端不是防重复预约的最后保障，API 使用 DynamoDB 条件写入。并发测试得到一个 201 和一个 409。
+
+Do not repeatedly submit requests or claim that a disabled button itself proves database concurrency safety. Use the saved test result for the race.
+不要反复提交，也不要把按钮禁用当作数据库并发证明。并发行为用保存的测试结果说明。
+
+Demo 3: cancel / 取消
+
+In Reservations on this date, choose Cancel reservation. First show Keep reservation and confirm the booking remains. Then choose Cancel reservation again and Confirm cancellation. The list should refresh and the same slot should become Available. The cancellation revision protects a later replacement booking from a stale page.
+在 Reservations on this date 点 Cancel reservation。先演示 Keep reservation，说明这次不会删除。再次点取消并确认，列表刷新后同一时段应恢复 Available。版本检查可以防止旧页面误删后来重新创建的预约。
+
+Say: Only future reservations can be cancelled. This prototype has no login or ownership verification, so the revision is a concurrency guard rather than an authorization token.
+可以说：只有未来预约能取消。目前原型没有登录和所有权校验，所以这个版本值用于并发保护，不代表身份权限。
+
+Demo 4: record actual use / 保存使用记录
+
+In Record instrument use, choose the printed past date. Select the prepared 09:00–10:00 reservation. Set Actual start to that date at 09:05 and Actual end to 09:55. Leave Experiment completed checked and enter Observation completed. No equipment issues. Save. The success message and history should show the same record. Optionally uncheck completion, change the note and save again to show editing.
+在 Record instrument use 选择打印的过去日期，再选准备好的 09:00–10:00 预约。实际开始填同一天 09:05，结束填 09:55，勾选完成，备注填 Observation completed. No equipment issues. 保存后，成功提示和历史应出现相同记录。时间充裕时可以取消完成勾选、修改备注再保存，展示更新。
+
+Say: A reservation is the planned hour. Usage records what actually happened. The server requires an ended reservation, valid zoned times and an end at or after the start.
+可以说：预约是计划时段，使用记录是实际发生的时间。服务器要求预约时段已结束、时间有效且带时区，结束不能早于开始。
+
+Demo 5: AWS / 云端部署
+
+Yuni shows the custom VPC CIDR 10.20.0.0/16, the public subnets 10.20.1.0/24 and 10.20.2.0/24, and the default route to the Internet Gateway. Show the target group with port 3000 and /health, then the two healthy targets. Show ASG min 2, desired 2, max 4, both AZs, ELB health checks and the 50% CPU target policy.
+Yuni 展示自建 VPC 的 10.20.0.0/16、两个公有子网及指向 IGW 的默认路由。再展示 target group 的 3000 端口、/health 和两个健康 target。最后展示 ASG 最小 2、期望 2、最大 4、两个可用区、ELB 健康检查和 50% CPU 目标。
+
+Say: The ALB distributes requests. The ASG manages capacity and replacement. Both instances run the same release and use the same DynamoDB tables. Min 2 controls total capacity. The two-AZ subnet configuration and balancing produced the observed one-per-AZ baseline.
+可以说：ALB 负责分发请求，ASG 负责容量和替换。两台实例运行相同版本，共用 DynamoDB。Min 2 控制总数量，结合两个可用区的子网和容量平衡，最终每区各一台。
+
+Demo 6: recorded scaling and recovery / 已记录的扩缩容与恢复
+
+Return to slides 8 and 9. Show CPU rising, desired capacity increasing from 2 to 4, and later falling through 3 to 2. Use the saved console screenshots as backup. State that these are recorded measurements from December 8, not the current live console and not a new stress test.
+回到第 8、9 页，展示 CPU 上升、期望容量从 2 扩到 4，之后经 3 回到 2。保存的控制台截图作备用。说明这些是 12 月 8 日的测量记录，不是当前实时状态，也没有重新跑压力测试。
+
+Say: Instance termination had 52 successful requests out of 52 samples. Stopping the application had 88 successful requests out of 90, with two transient 502 responses before recovery. Both tests ran at desired capacity four. We did not simulate an entire AZ outage.
+可以说：终止实例时采样 52 次全部成功；停止应用时 90 次成功 88 次，恢复前有两次短暂 502。两项都是在期望容量 4 时测试，没有模拟整个可用区故障。
+
+After the demo / 演示之后
+
+Return to the fixture terminal and press Enter. It should print that the temporary instrument and its reservations were removed. If the terminal was forcibly closed, run node --env-file-if-exists=.env scripts/demo-sprint5.js --cleanup followed by the printed demo instrument ID. Cleanup is restricted to the demo marker. Do not delete real reservations.
+回到准备数据的终端按 Enter，应提示临时仪器和预约已删除。如果终端被强制关闭，用 --cleanup 加打印的演示仪器 ID 清理。清理只针对带演示标记的数据，不要删除真实预约。
+
+Do not stop EC2 instances just to end the demo. The ASG would replace them. Keep project resources until the team is finished, then decide on cleanup separately.
+不要为了结束演示直接停止 EC2，ASG 会补建。等项目结束后再单独决定资源清理。
+
+If something fails / 现场出错
+
+If the website does not load, check /health and target group health. Do not redeploy under presentation pressure. Use the saved screenshots and describe the last verified result with its date.
+网站打不开时先看 /health 和 target 健康状态，不要在汇报现场临时重新部署。使用备份截图，说明最后一次验证的日期和结果。
+
+If a slot is already booked, choose another future free slot or prepare a new isolated demo instrument. Never delete another student's booking to make the demo work.
+时段已占用就选其他未来空闲时段，或准备新的独立演示仪器，不要为了演示删除别人的预约。
+
+If usage save is rejected, verify that the selected reservation has ended and the actual times are on that past date. Do not change the server clock or weaken validation.
+使用记录被拒绝时，检查预约是否已经结束、实际时间是否填在过去那一天，不要改服务器时间或放松验证。
