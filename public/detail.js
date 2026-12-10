@@ -47,14 +47,20 @@ async function loadSlots() {
   pendingSlots = controller;
   currentSlots = [];
   slots.replaceChildren();
+  $('#reservations').replaceChildren();
+  $('#reservations-status').textContent = 'Loading reservations…';
   bookingForm.hidden = true;
   slots.setAttribute('aria-busy', 'true');
   $('#slots-status').textContent = 'Loading available times…';
   updateSelection();
   try {
     if (!date.value || !date.validity.valid) throw new Error('Choose a valid date.');
-    const result = await fetchJson(`${endpoint}/slots?date=${encodeURIComponent(date.value)}`,
-      AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]));
+    const selectedDate = encodeURIComponent(date.value);
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]);
+    const [result, reservations] = await Promise.all([
+      fetchJson(`${endpoint}/slots?date=${selectedDate}`, signal),
+      fetchJson(`${endpoint}/reservations?date=${selectedDate}`, signal),
+    ]);
     if (controller.signal.aborted) return;
     currentSlots = result.slots;
     $('#unavailable').hidden = result.instrumentAvailable;
@@ -86,10 +92,84 @@ async function loadSlots() {
     }
     $('#slots-status').textContent = result.instrumentAvailable && !result.slots.some(slot => slot.bookable)
       ? 'No available times on this date. Choose another date.' : '';
+    renderReservations(reservations);
   } catch (error) {
-    if (!controller.signal.aborted) $('#slots-status').textContent = errorMessage(error);
+    if (!controller.signal.aborted) {
+      $('#slots-status').textContent = errorMessage(error);
+      $('#reservations-status').textContent = 'Could not load reservations. Choose the date again to retry.';
+    }
   } finally {
     if (!controller.signal.aborted) slots.setAttribute('aria-busy', 'false');
+  }
+}
+
+function renderReservations(reservations) {
+  const list = $('#reservations');
+  $('#reservations-status').textContent = reservations.length ? '' : 'No reservations on this date.';
+  for (const booking of reservations) {
+    const item = document.createElement('li');
+    item.className = 'history-record';
+    const hour = Number(booking.slot.split('#')[1]);
+    const time = `${String(hour).padStart(2, '0')}:00–${String(hour + 1).padStart(2, '0')}:00`;
+    const heading = document.createElement('h3');
+    heading.textContent = `${time} · ${booking.displayName}`;
+    const purpose = document.createElement('p');
+    purpose.textContent = booking.purpose;
+    item.append(heading, purpose);
+    if (booking.cancellable) {
+      const actions = document.createElement('div');
+      const cancel = document.createElement('button');
+      cancel.type = 'button';
+      cancel.className = 'secondary';
+      cancel.textContent = 'Cancel reservation';
+      cancel.setAttribute('aria-label', `Cancel ${time} reservation`);
+      cancel.addEventListener('click', () => {
+        if (bookingBusy) return;
+        const prompt = document.createElement('p');
+        prompt.textContent = `Cancel the ${time} reservation? The time will become available again.`;
+        const confirm = document.createElement('button');
+        confirm.type = 'button';
+        confirm.textContent = 'Confirm cancellation';
+        const keep = document.createElement('button');
+        keep.type = 'button';
+        keep.className = 'secondary';
+        keep.textContent = 'Keep reservation';
+        keep.addEventListener('click', () => actions.replaceChildren(cancel));
+        confirm.addEventListener('click', async () => {
+          if (bookingBusy) return;
+          bookingBusy = true;
+          confirm.disabled = true;
+          keep.disabled = true;
+          date.disabled = true;
+          $('#booking-fields').disabled = true;
+          for (const input of slots.querySelectorAll('input')) input.disabled = true;
+          feedback('#cancellation-message', 'Cancelling reservation…');
+          feedback('#booking-message', '');
+          try {
+            await sendJson(`/api/bookings/${encodeURIComponent(instrumentId)}/${encodeURIComponent(booking.slot)}`, 'DELETE', {
+              cancellationToken: booking.cancellationToken,
+            });
+            feedback('#cancellation-message', 'Reservation cancelled. Availability has been refreshed.');
+          } catch (error) {
+            feedback('#cancellation-message', errorMessage(error), true);
+          } finally {
+            bookingBusy = false;
+            date.disabled = false;
+            $('#booking-fields').disabled = false;
+            await loadSlots();
+          }
+        });
+        actions.replaceChildren(prompt, confirm, keep);
+      });
+      actions.append(cancel);
+      item.append(actions);
+    } else {
+      const ended = document.createElement('p');
+      ended.className = 'form-help';
+      ended.textContent = 'This reservation has already started and cannot be cancelled.';
+      item.append(ended);
+    }
+    list.append(item);
   }
 }
 
@@ -256,7 +336,7 @@ async function loadInstrument() {
   }
 }
 
-date.addEventListener('change', () => { feedback('#booking-message', ''); loadSlots(); });
+date.addEventListener('change', () => { feedback('#booking-message', ''); feedback('#cancellation-message', ''); loadSlots(); });
 usageDate.addEventListener('change', () => { feedback('#usage-message', ''); loadPastBookings(); });
 pastBooking.addEventListener('change', () => { feedback('#usage-message', ''); fillUsage(); });
 $('#retry-bookings').addEventListener('click', () => loadPastBookings());
