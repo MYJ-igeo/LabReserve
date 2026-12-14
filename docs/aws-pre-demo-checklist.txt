@@ -1,0 +1,140 @@
+LabReserve AWS pre-demo checks / AWS 演示前检查
+
+This checklist separates the expected project configuration from the environment observed before a presentation. The demo runbook describes what to demonstrate; this document describes what to check first and what to do if a check fails.
+本清单区分项目预期配置与演示前实际观察到的状态。演示步骤文档说明展示顺序，本文件说明开始前检查什么，以及异常时如何判断。
+
+1. Application responses / 网站响应
+
+Application URL: http://labreserve-alb-28604083.us-east-1.elb.amazonaws.com
+
+Check the health endpoint:
+curl -i --max-time 10 "http://labreserve-alb-28604083.us-east-1.elb.amazonaws.com/health"
+
+Expected response: HTTP 200 with the plain-text body OK.
+预期：HTTP 200，正文为纯文本 OK。
+
+Check the instrument API:
+curl -i --max-time 10 "http://labreserve-alb-28604083.us-east-1.elb.amazonaws.com/api/instruments"
+
+Expected response: HTTP 200 with an instrument list in JSON. Open the catalogue in a browser and confirm that instruments and their availability status are displayed.
+预期：HTTP 200 和 JSON 仪器列表。浏览器中的仪器列表也应能显示名称及可用状态。
+
+GET /health does not access DynamoDB. It checks whether the application can respond. The instrument endpoint separately exercises the API's database-read path. A successful health response alone does not establish that database access works.
+GET /health 不访问 DynamoDB，只检查应用能否响应。仪器接口另外检查 API 读取数据库的路径，不能只凭健康接口返回 OK 就判断数据库正常。
+
+2. Region, VPC and route / 区域、VPC 与路由
+
+Region: us-east-1, Northern Virginia.
+Custom VPC CIDR: 10.20.0.0/16.
+Public subnet A: 10.20.1.0/24 in us-east-1a.
+Public subnet B: 10.20.2.0/24 in us-east-1b.
+
+Inspect each subnet's route-table association. The expected default route is 0.0.0.0/0 to the VPC's attached Internet Gateway. The two subnets may share the same route table. A subnet name containing public is not proof of its routing.
+核对子网实际关联的路由表，确认 0.0.0.0/0 指向 VPC 已连接的 IGW。两个子网可以共用路由表，不能只看名字里有没有 public。
+
+3. Security groups / 安全组
+
+The ALB accepts public HTTP traffic on port 80. EC2 accepts application traffic on port 3000 from the ALB security group. The project configuration does not open inbound SSH.
+ALB 接受公网 80 端口 HTTP。EC2 的应用端口 3000 仅允许 ALB 安全组访问，项目配置不开放入站 SSH。
+
+Check the source of the inbound rule as well as its port. An EC2 rule allowing port 3000 from the ALB group is different from allowing that port from every address.
+检查端口时也核对来源，来自 ALB 安全组的 3000 端口规则与向全部地址开放该端口不同。
+
+4. Target group and Availability Zones / Target group 与可用区
+
+Target group: labreserve-app.
+Target port: 3000.
+Health-check protocol: HTTP.
+Health-check path: /health.
+
+At the planned steady baseline, expect two healthy targets with one EC2 instance in us-east-1a and one in us-east-1b. Match the target instance IDs to the AZs shown in EC2 or ASG details. Record current IDs because replacement instances have different IDs from older screenshots.
+稳定演示基线预期为两个健康 target，两个可用区各一台。用实例 ID 对照 EC2 或 ASG 中的 AZ，并记录当前 ID；实例替换后不能继续照抄旧截图中的 ID。
+
+EC2 running describes the machine state. Target healthy describes the ALB health-check result. A running machine can still have a stopped application or a failing health endpoint.
+EC2 running 表示机器正在运行，target healthy 表示通过了 ALB 健康检查。机器运行时，应用仍可能已停止或无法通过健康检查。
+
+5. Auto Scaling settings / ASG 设置
+
+ASG: labreserve-sprint4.
+Minimum capacity: 2.
+Steady desired capacity: 2.
+Maximum capacity: 4.
+Health-check type: ELB.
+Health-check grace period: 600 seconds.
+Default instance warmup: 180 seconds.
+Target-tracking metric: ASG average CPU utilization.
+CPU target: 50%.
+
+Desired capacity is the intended number of instances. Healthy target count is the number that currently pass ALB health checks. These counts can differ while instances start or are replaced.
+Desired capacity 是期望实例数，healthy target 数是当前通过 ALB 健康检查的目标数。实例启动和替换期间，两者可能不同。
+
+Minimum capacity two controls the total floor. The two-AZ subnet selection and ASG balancing also matter when explaining why the observed baseline has one instance in each AZ.
+Min 2 只控制总数量下限。解释每区一台时，还需结合两个可用区的子网选择、ASG 容量平衡及实际观察。
+
+If observed capacity differs from the steady baseline, inspect recent ASG activities and record the reason, such as scaling or a rolling update. A different count should be explained rather than silently presented as the baseline.
+实际容量不等于稳定基线时，查看最近的 ASG 活动，记录是否正在扩缩容或滚动更新，并在展示时说明。
+
+6. Deployment explanation / 部署流程
+
+The deployment script archives an approved origin/main commit and uploads the release to a private S3 bucket. User data downloads the pinned archive with the EC2 role, verifies its checksum, installs dependencies and enables the application as a non-root systemd service.
+部署脚本将批准的 origin/main 版本打包上传至私有 S3。User data 使用 EC2 角色下载指定版本，核对校验值、安装依赖，并启用非 root 的 systemd 应用服务。
+
+The instance role provides permissions and temporary credentials for AWS requests. It is not a network component between EC2 and DynamoDB. Merging a repository change does not by itself execute the project's deployment script.
+实例角色提供 AWS 请求所需的权限和临时凭证，不是 EC2 与 DynamoDB 之间的网络组件。合并仓库修改本身不会自动执行本项目的部署脚本。
+
+7. Recorded scaling and recovery evidence / 已记录的扩缩容与恢复
+
+The December 8 verification recorded desired capacity increasing from 2 to 4 and later decreasing through 3 to 2. Use the timestamped measurements and saved console screenshots when explaining the sequence.
+12 月 8 日的记录显示期望容量从 2 扩到 4，之后经 3 降回 2。讲述过程时使用带时间的测量值和保存的控制台截图。
+
+Instance termination: 52 successful requests out of 52 samples.
+Stopped application service: 88 successful requests out of 90 samples, with two transient HTTP 502 responses before recovery.
+Both fault tests ran at desired capacity four. They tested instance and application failures, not an entire Availability Zone outage.
+终止实例测试采样 52 次全部成功；停止应用测试 90 次成功 88 次，恢复前出现两次短暂 502。两项均在期望容量 4 时进行，不是整个可用区故障测试。
+
+These are recorded test results, not measurements collected by this checklist. Routine demo preparation does not require rerunning CPU load or terminating instances.
+以上是历史测试结果，不代表填写本清单的人重新执行了这些测试。常规演示准备不需要重新施加 CPU 负载或终止实例。
+
+8. Troubleshooting / 异常判断
+
+Website cannot be reached: check the ALB address, listener, security-group rules and target health.
+网站无法访问：检查 ALB 地址、监听器、安全组规则及 target 健康状态。
+
+Health returns OK but the instrument API fails: inspect the API error, DynamoDB table configuration and instance-role permissions separately.
+健康接口返回 OK，但仪器接口失败：另外检查 API 错误、DynamoDB 表配置及实例角色权限。
+
+An EC2 instance is running but its target is unhealthy: inspect the application service, port 3000, health-check path and security-group relationship.
+EC2 正在运行但 target 不健康：检查应用服务、3000 端口、健康检查路径及安全组关系。
+
+If a problem remains unresolved, record it before declaring the demo ready. Saved screenshots can support the presentation when clearly introduced as evidence captured on their original date.
+问题未解决时先记录，不填写成已就绪。备用截图可以用于说明，但应标明原始记录日期。
+
+9. Check record / 本次检查记录
+
+Checker / 检查人: NOT RECORDED
+Date, time and time zone / 检查时间及所在时区: NOT RECORDED
+Method, live console or screen-sharing review / 检查方式: NOT RECORDED
+Health endpoint response / 健康接口响应: NOT CHECKED
+Instrument API response / 仪器接口响应: NOT CHECKED
+Subnet route and security groups / 子网路由及安全组: NOT CHECKED
+Instance 1 ID, AZ and target health / 实例一: NOT CHECKED
+Instance 2 ID, AZ and target health / 实例二: NOT CHECKED
+Observed ASG settings / 实际 ASG 设置: NOT CHECKED
+Recorded evidence reviewed / 已阅读的历史证据: NOT RECORDED
+Unresolved issues and next action / 未解决问题及下一步: NOT RECORDED
+Readiness decision / 是否已就绪: NOT CHECKED
+
+Replace the record fields with actual observations. If only archived reports were reviewed, identify that method explicitly instead of recording a live check.
+按实际观察填写记录。只看过历史报告时应明确说明，不填写成当前在线核验。
+
+References / 参考文件
+infra/sprint1.json
+infra/sprint4.json
+infra/bootstrap/user-data.sh
+scripts/deploy-sprint4.py
+infra/sprint4-infrastructure-verification.json
+infra/sprint4-cloudwatch-verification.json
+docs/evidence/sprint4/
+
+Initial documentation text prepared with Codex assistance. The reviewer should verify and revise it, then complete the check record with their own observations.
+初始文档由 Codex 辅助整理，检查人应核对、修改，并填写自己实际观察到的结果。
