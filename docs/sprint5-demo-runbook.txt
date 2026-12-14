@@ -11,6 +11,11 @@ Both students open the final PowerPoint and rehearse the handovers. Yujie can sh
 Open the application, GitHub repository, Trello board and relevant AWS console tabs before class. Use the AWS region us-east-1. Confirm /health returns OK and the target group has two healthy targets in separate AZs.
 课前打开网站、GitHub、Trello 和 AWS 控制台。区域选 us-east-1。确认 /health 返回 OK，target group 有两个健康 target，分布在不同可用区。
 
+Pre-demo verification / 演示前核验
+
+Before starting the walkthrough, complete docs/aws-pre-demo-checklist.txt. Record the checker, time, actual target health, AZ distribution and any unresolved issues. The checklist distinguishes application health from database access and desired capacity from healthy targets. Keep the dated scaling evidence separate from the current readiness observations.
+开始演示前先完成 docs/aws-pre-demo-checklist.txt，记录检查人、时间、实际 target 健康状态、可用区分布和未解决问题。清单分别检查应用健康与数据库读取，并区分期望容量和健康 target 数。历史扩缩容证据与本次实时观察分开记录。
+
 Application: http://labreserve-alb-28604083.us-east-1.elb.amazonaws.com
 Repository: https://github.com/MYJ-igeo/LabReserve
 Board: https://trello.com/b/mp7YZWVI/csye6225
